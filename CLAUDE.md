@@ -91,7 +91,8 @@ Deploy = push to GitHub; Vercel deploys. One-time setup steps: `docs/DEPLOY.md`.
 
 - Phase 0 (scaffold + first deploy): Next.js app scaffolded at repo root, `config.yaml` converted to `src/config.ts` and deleted, Tailwind tokens and DM Sans configured; Drizzle, `/api/health` and the Vercel deploy are still to do.
 - Phase 1 (UI on mock data + Checkpoint 1): built by a teammate (Antigravity), audited and fixed by Claude Code on 2026-11-28: `/lane` rebuilt with the Stitch `LaneMap`/`QuestSheet`, small spec landing, Stitch shop card and onboarding restored, off-plan payment simulation/collectibles/"verified" copy removed, numberless `wa.me` links in mock mode, nav icon and hydration fixes, ribbons on every mock screen, QR parser fixed with smoke tests (9 passing), Next.js 15.5.29. Waiting for the user's Checkpoint 1 approval. Known open item: `maplibre-gl` 4.7.1 has an advisory fixed only in v6 (major upgrade, not done).
-- Phases 2–7: not started
+- Phase 2 (backend core): built on branch `backend` (2026-11-28): Drizzle schema + migration (RLS on all 11 tables), services, 18 API routes, seed and dev routes, honest `data_mode`; 25 smoke tests pass on an in-memory Postgres (PGlite). Not yet run against Supabase (waiting for `DATABASE_URL`, `DATABASE_URL_SESSION`, `DEV_TOKEN`). The UI still uses mock data (wiring is Phase 3).
+- Phases 3–7: not started
 - Supabase project, GitHub repo, Vercel project (`docs/DEPLOY.md`): not set up (the user does this in the browser)
 - Paytm gateway test keys: with a teammate, outcome unknown
 - Event rules (pre-built code allowed? start time?): not confirmed

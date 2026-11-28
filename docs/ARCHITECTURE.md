@@ -127,6 +127,14 @@ Merchant (header `X-Merchant-Token`):
 - `GET /api/merchant/neighbours` → `[{ "code","name","category","distance_m","complementary" }]` (Tier B for the invite flow)
 - `POST /api/merchant/neighbours/invite` body `{ "code" }` → `{ "whatsapp_url" }` (Tier B)
 
+Additions made while building Phase 2 (2026-11-28), all backwards-compatible:
+- `DELETE /api/stop/{stop_token}` → `{ "ok":true,"shop_name" }`: the "Undo" on the stop page (C5).
+- `data_mode` is also returned by `GET /api/passport` and `GET /api/passport/shops/{code}`, so customer screens can show the sample ribbon (rule 1). `GET /api/shops/{code}` and the join response's `shop` carry `is_sample`.
+- `POST /api/join` also returns `customer: { name, language }` (for "Welcome back, {name}"), and accepts the token in the body or the `X-Customer-Token` header. Extra error: `phone_required`.
+- `GET /api/passport/shops/{code}` also returns `shop.lat`/`shop.lon` (the UI computes "120 m away" from the phone's location) and `last_visit_days: null` when never visited. Sample shops always get a numberless `whatsapp_url`.
+- `lanes` also has `is_sample`. `POST /api/dev/reset` takes `{ "scope": "sample" | "all" }` (default `sample`).
+- Without `DATABASE_URL`, `/api/health` returns 503 `{ status: "degraded", db: "not_configured" }` and data routes return 503 `db_not_configured`.
+
 Dev (require header `x-dev-token: <DEV_TOKEN>`; always off if `DEV_TOKEN` is unset): `GET /api/dev/status`, `POST /api/dev/seed`, `POST /api/dev/reset`, `POST /api/dev/clock` (optional: set "now" for the demo).
 
 V2 (only when test keys exist): `POST /api/pay/create` `{ "shop_code","amount_inr","customer_token" }` → order params; `POST /api/pay/callback` (verify Paytm checksum, then call the Transaction Status API; create the visit with `source=paytm_verified`, `txn_id`, `amount_paise`); `GET /api/pay/status/{order_id}`.

@@ -12,8 +12,8 @@ Hours are my rough estimates for one coder (Claude Code) plus the user testing o
 ## Phase 0 — Scaffold and first deploy (about 0.75 h; needs the user for `docs/DEPLOY.md` steps 1–3, about 20–30 min, in parallel)
 - [x] `git init` if needed; ONE Next.js app (App Router, TypeScript, Tailwind) at the repo root, folders per `docs/ARCHITECTURE.md` §2
 - [x] Convert `config.yaml` to `src/config.ts` (same keys), delete the YAML
-- [ ] Drizzle + postgres.js client (`prepare: false`), `drizzle.config.ts`, scripts `db:push`, `db:seed`, `test`
-- [ ] `/api/health` returning `status`, `db` (a real `select 1`), `data_mode`
+- [x] Drizzle + postgres.js client (`prepare: false`), `drizzle.config.ts`, scripts `db:push`, `db:seed`, `test`
+- [ ] `/api/health` returning `status`, `db` (a real `select 1`), `data_mode` (built; `not_configured` path checked; `select 1` on Supabase not run yet)
 - [x] Tokens from `docs/UI_SPEC.md`, DM Sans, router with all routes as placeholders
 - [x] README with PowerShell commands and pinned versions
 - [ ] **First deploy check** (once the user has done DEPLOY.md): `/api/health` on the Vercel URL shows `db: ok`; open it on a phone
@@ -27,12 +27,12 @@ Hours are my rough estimates for one coder (Claude Code) plus the user testing o
 - [ ] **Checkpoint 1** — stop
 
 ## Phase 2 — Backend core (about 1.5 h)
-- [ ] Drizzle schema (`src/server/db/schema.ts`), `db:push`, RLS enabled on every table with no policies
-- [ ] `upi-parser` with the two fixtures from `docs/RESEARCH.md`
-- [ ] Route handlers: onboarding, join/stamp (one per day), feed, dashboard, passport (without weather), stop links
-- [ ] Phone normalisation (`^[6-9]\d{9}$`), masked labels, token hashing (SHA-256), `DEV_TOKEN` on dev routes
-- [ ] Smoke tests (vitest): one stamp per day; consent per shop; parser
-- [ ] `src/server/seed.ts` and `/api/dev/seed`, `/api/dev/reset`; `data_mode` honest
+- [ ] Drizzle schema (`src/server/db/schema.ts`), `db:push`, RLS enabled on every table with no policies (schema and migration done, RLS on all 11 tables; `db:push` waits for the Supabase strings)
+- [x] `upi-parser` with the two fixtures from `docs/RESEARCH.md`
+- [x] Route handlers: onboarding, join/stamp (one per day), feed, dashboard, passport (without weather), stop links
+- [x] Phone normalisation (`^[6-9]\d{9}$`), masked labels, token hashing (SHA-256), `DEV_TOKEN` on dev routes
+- [x] Smoke tests (vitest): one stamp per day; consent per shop; parser
+- [x] `src/server/seed.ts` and `/api/dev/seed`, `/api/dev/reset`; `data_mode` honest
 - [ ] Fallback if stuck: one fixed lane (skip lane auto-assignment) and skip the geo check
 
 ## Phase 3 — Wire the UI to the API and deploy (about 1 h)
