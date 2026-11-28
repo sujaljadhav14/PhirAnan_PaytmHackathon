@@ -74,7 +74,7 @@ export function ProposalCard({ proposal, onSend, onSkip }: ProposalCardProps) {
       {/* Neighbour note */}
       {proposal.neighbour && (
         <p className="text-[12px] text-teal font-medium mb-2">
-          Sending to {proposal.neighbour.name} · {proposal.neighbour.distanceM} m away
+          Suggests the neighbour {proposal.neighbour.name} · {proposal.neighbour.distanceM} m away
         </p>
       )}
 
@@ -88,14 +88,14 @@ export function ProposalCard({ proposal, onSend, onSkip }: ProposalCardProps) {
           <svg className="w-4 h-4 text-amber" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8" />
           </svg>
-          <span>Send on WhatsApp</span>
+          <span>{proposal.status === 'opened' ? 'Opened · open again' : 'Send on WhatsApp'}</span>
         </button>
-        <button
+        {proposal.status !== 'opened' && <button
           onClick={() => { onSkip(proposal.id); setDismissed(true) }}
           className="h-11 px-4 rounded-[12px] bg-card border-2 border-ink text-ink font-bold text-[13px] active:translate-x-[1px] active:translate-y-[1px] cursor-pointer"
         >
           Skip
-        </button>
+        </button>}
       </div>
 
       {/* Copy fallback */}

@@ -125,6 +125,41 @@ export interface ScoreboardResponse {
   data_mode: DataMode
 }
 
+export interface AgentTraceStep {
+  step: number
+  type: 'tool' | 'llm' | 'guardrail' | 'fallback'
+  name: string
+  summary: string
+}
+
+export interface AgentProposal {
+  id: number
+  customer_label: string
+  kind: 'winback' | 'slow_hour' | 'neighbour' | 'special'
+  send_window: string
+  reason: string
+  message_text: string
+  message_lang: 'en' | 'hi' | 'mr'
+  english_gloss: string
+  neighbour: { name: string; distance_m: number } | null
+  status: 'proposed' | 'opened' | 'dismissed' | 'superseded'
+}
+
+export interface AgentRunResponse {
+  run: {
+    id: number
+    mode: 'loop' | 'single' | 'rules'
+    requested_mode?: string
+    provider: string
+    model: string
+    fallback_used: boolean
+    duration_ms: number | null
+    trace: AgentTraceStep[]
+    created_at?: string
+  } | null
+  proposals: AgentProposal[]
+}
+
 /** Error from the API ({ error, message }) or the network (code 'network'). */
 export class ApiClientError extends Error {
   constructor(
@@ -220,6 +255,10 @@ export const api = {
   rewardGiven: (customerRef: string) =>
     request<{ ok: true }>('POST', '/merchant/rewards/given', { body: { customer_ref: customerRef }, auth: 'merchant' }),
   scoreboard: () => request<ScoreboardResponse>('GET', '/merchant/scoreboard', { auth: 'merchant' }),
+  agentRun: (mode?: 'loop' | 'single' | 'rules') => request<AgentRunResponse>('POST', '/merchant/agent/run', { body: mode ? { mode } : {}, auth: 'merchant' }),
+  latestRun: () => request<AgentRunResponse>('GET', '/merchant/agent/runs/latest', { auth: 'merchant' }),
+  openNudge: (id: number) => request<{ whatsapp_url: string; status: 'opened' }>('POST', `/merchant/nudges/${id}/open`, { auth: 'merchant' }),
+  dismissNudge: (id: number) => request<{ status: 'dismissed' }>('POST', `/merchant/nudges/${id}/dismiss`, { auth: 'merchant' }),
 }
 
 /** Errors that mean "this browser has no valid token": show the start state, not an error. */

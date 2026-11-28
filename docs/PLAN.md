@@ -41,15 +41,15 @@ Hours are my rough estimates for one coder (Claude Code) plus the user testing o
 - [ ] Push to GitHub, Vercel deploys; test on the user's phone; **Checkpoint 2**
 
 ## Phase 4 — Passport, weather, quests (about 1.5 h)
-- [ ] `services/weather.ts` (Open-Meteo, 30-minute cache in the `weather_cache` table, null on error)
+- [x] `services/weather.ts` (Open-Meteo, 30-minute cache in the `weather_cache` table, null on error)
 - [ ] Passport endpoint with anonymous "?" pins; weekly quest; quest reason built from weather and category
 - [ ] Shop card endpoint with latest message and WhatsApp/directions links
 - [ ] Fallback: no weather chip, quest text without rain
 
 ## Phase 5 — Growth agent (about 3 h)
-- [ ] Tools, guardrails, templates, trace builder; **rules mode first** and the Plan screen working with it
-- [ ] Provider adapter (`llm.ts`) with timeout; **single mode**; then **loop mode** with `submit_plan`; `maxDuration` set on the agent route
-- [ ] Fallback chain and honest `fallback_used` banner; cached last plan per shop (in `agent_runs`)
+- [x] Tools, guardrails, templates, trace builder; **rules mode first** and the Plan screen working with it
+- [x] Provider adapter (`llm.ts`) with timeout; **single mode**; then **loop mode** with `submit_plan`; `maxDuration` set on the agent route (tested with a fake LLM; no real key yet)
+- [x] Fallback chain and honest `fallback_used` banner; cached last plan per shop (in `agent_runs`)
 - [ ] Smoke tests per `docs/AGENT.md` §10; try the same prompt on two models and give the user the Hindi/Marathi output to read
 - [ ] **Checkpoint 3**
 - [ ] Fallback if tool calling is unreliable: ship single mode as the AI step, label it an AI step in a workflow, keep the trace

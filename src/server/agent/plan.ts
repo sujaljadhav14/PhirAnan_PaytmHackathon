@@ -74,15 +74,15 @@ async function usedToday(db: Db, shop: ShopRow, now: Date): Promise<number> {
 
 /** Runs every read-only tool once ("gathered by code" in single and rules modes). */
 export async function gatherContext(db: Db, shop: ShopRow, now: Date, baseUrl: string): Promise<AgentContext> {
-  const [cand, slow, weather, neighbours, special, recent, used] = await Promise.all([
-    listCandidates(db, shop, now),
-    slowHours(db, shop, now),
-    weatherTool(db, shop, now),
-    neighbourShops(db, shop, baseUrl),
-    todaysSpecial(db, shop, now),
-    recentNudges(db, shop, now),
-    usedToday(db, shop, now),
-  ])
+  // One after another on purpose: many parallel queries on a small pool make postgres.js
+  // pipeline them on one connection, which can stall behind Supabase's transaction pooler.
+  const cand = await listCandidates(db, shop, now)
+  const slow = await slowHours(db, shop, now)
+  const weather = await weatherTool(db, shop, now)
+  const neighbours = await neighbourShops(db, shop, baseUrl)
+  const special = await todaysSpecial(db, shop, now)
+  const recent = await recentNudges(db, shop, now)
+  const used = await usedToday(db, shop, now)
   return {
     shop,
     now,
