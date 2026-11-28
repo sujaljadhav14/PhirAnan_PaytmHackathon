@@ -4,6 +4,7 @@ import { useRouter } from 'next/navigation'
 import dynamic from 'next/dynamic'
 import { CameraScanner } from '@/src/components/CameraScanner'
 import { PhirAanaLogo } from '@/src/components/PhirAanaLogo'
+import { Ribbon } from '@/src/components/Ribbon'
 import { PrimaryButton, SecondaryButton } from '@/src/components/Button'
 import type { ParsedUpiQr } from '@/src/lib/qr'
 import { parseUpiQr, maskUpiId, isValidUpiId } from '@/src/lib/qr'
@@ -307,7 +308,10 @@ function ReadyStep({ shopName, onDashboard }: { shopName: string; onDashboard: (
   }
 
   return (
-    <main className="min-h-screen bg-paper flex flex-col max-w-[480px] mx-auto px-4 pt-6 pb-6">
+    <main className="min-h-screen bg-paper flex flex-col max-w-[480px] mx-auto">
+      {/* Phase 1: the shop is not saved yet and the join link uses the sample shop code */}
+      <Ribbon />
+      <div className="flex flex-col px-4 pt-6 pb-6">
       <PhirAanaLogo size="xs" />
       <div
         className="relative bg-card border-2 border-warmBorder rounded-card p-6 flex flex-col items-center text-center my-4"
@@ -360,6 +364,7 @@ function ReadyStep({ shopName, onDashboard }: { shopName: string; onDashboard: (
           </button>
         </div>
         <p className="text-muted text-xs text-center">Concept screen with sample data</p>
+      </div>
       </div>
     </main>
   )

@@ -4,6 +4,8 @@
 
 import {
   MOCK_SHOP,
+  MOCK_SHOP_2,
+  MOCK_SHOP_3,
   MOCK_JOIN_RESULT,
   MOCK_PASSPORT,
   MOCK_FEED_ITEMS,
@@ -29,9 +31,9 @@ import type {
 } from './types'
 
 export function getShopByCode(code: string): ShopPublic | null {
-  if (code === 'notfound') return null
-  if (code === 'SHARMA') return MOCK_SHOP
-  return { ...MOCK_SHOP, code, name: `Shop ${code}` }
+  // Only the sample shops exist in Phase 1; any other code is "shop not found".
+  const shops = [MOCK_SHOP, MOCK_SHOP_2, MOCK_SHOP_3]
+  return shops.find((s) => s.code === code.toUpperCase()) ?? null
 }
 
 export function getMockJoinResult(consent: boolean): JoinResult {
@@ -73,3 +75,6 @@ export function getScoreboard(): ScoreboardData {
 export function getCustomers(): CustomerRow[] {
   return MOCK_CUSTOMERS
 }
+
+// Stop page (/x/[token]): Phase 1 shows the sample shop's name; Phase 3 gets it from POST /api/stop/{token}.
+export const MOCK_SHOP_NAME_FOR_STOP = MOCK_SHOP.name
