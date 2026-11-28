@@ -9,7 +9,7 @@ const TABS = [
     label: 'Today',
     href: '/merchant',
     icon: (
-      <svg className="w-5.5 h-5.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+      <svg className="w-[22px] h-[22px] shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
         <rect x="3" y="4" width="18" height="18" rx="2" strokeWidth="2"/>
         <path d="M16 2v4M8 2v4M3 10h18" strokeWidth="2" strokeLinecap="round"/>
         <circle cx="8" cy="16" r="1" fill="currentColor"/>
@@ -20,7 +20,7 @@ const TABS = [
     label: 'Plan',
     href: '/merchant/plan',
     icon: (
-      <svg className="w-5.5 h-5.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+      <svg className="w-[22px] h-[22px] shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
         <path d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2" strokeWidth="2" strokeLinecap="round"/>
         <rect x="9" y="3" width="6" height="4" rx="1" strokeWidth="2"/>
         <path d="M9 12h6M9 16h4" strokeWidth="2" strokeLinecap="round"/>
@@ -31,7 +31,7 @@ const TABS = [
     label: 'Customers',
     href: '/merchant/customers',
     icon: (
-      <svg className="w-5.5 h-5.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+      <svg className="w-[22px] h-[22px] shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
         <path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2" strokeWidth="2" strokeLinecap="round"/>
         <circle cx="9" cy="7" r="4" strokeWidth="2"/>
         <path d="M23 21v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75" strokeWidth="2" strokeLinecap="round"/>
@@ -42,7 +42,7 @@ const TABS = [
     label: 'Scoreboard',
     href: '/merchant/scoreboard',
     icon: (
-      <svg className="w-5.5 h-5.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+      <svg className="w-[22px] h-[22px] shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
         <path d="M18 20V10M12 20V4M6 20v-6" strokeWidth="2" strokeLinecap="round"/>
       </svg>
     ),

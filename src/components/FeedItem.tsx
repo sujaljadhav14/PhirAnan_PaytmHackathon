@@ -1,9 +1,22 @@
 'use client'
-import React from 'react'
+import React, { useEffect, useState } from 'react'
 import type { FeedItem } from '@/src/lib/types'
 
-function timeAgo(isoString: string): string {
-  const diff = Math.floor((Date.now() - new Date(isoString).getTime()) / 1000)
+// Relative time is computed only in the browser (after mount), so the server
+// HTML and the first client render match (no hydration error).
+function useNow(refreshMs = 30_000): number | null {
+  const [now, setNow] = useState<number | null>(null)
+  useEffect(() => {
+    setNow(Date.now())
+    const t = setInterval(() => setNow(Date.now()), refreshMs)
+    return () => clearInterval(t)
+  }, [refreshMs])
+  return now
+}
+
+function timeAgo(isoString: string, now: number | null): string {
+  if (now === null) return ''
+  const diff = Math.floor((now - new Date(isoString).getTime()) / 1000)
   if (diff < 60) return 'just now'
   if (diff < 3600) return `${Math.floor(diff / 60)}m ago`
   if (diff < 86400) return `${Math.floor(diff / 3600)}h ago`
@@ -16,6 +29,7 @@ interface FeedItemRowProps {
 }
 
 export function FeedItemRow({ item, isFirst = false }: FeedItemRowProps) {
+  const now = useNow()
   const isNew = item.visitNumber === 1
   return (
     <div
@@ -48,7 +62,7 @@ export function FeedItemRow({ item, isFirst = false }: FeedItemRowProps) {
             {item.customerLabel}
             {item.visitNumber > 1 ? ` · ${item.visitNumber}${ordinal(item.visitNumber)} visit` : ' · 1st visit'}
             {' · '}
-            {isFirst ? <span className="text-teal">just now</span> : timeAgo(item.at)}
+            {isFirst ? <span className="text-teal">just now</span> : timeAgo(item.at, now)}
           </span>
           {item.fromShop && (
             <p className="text-xs text-muted mt-0.5">via {item.fromShop}</p>

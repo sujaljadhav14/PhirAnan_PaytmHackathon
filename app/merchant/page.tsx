@@ -48,12 +48,18 @@ export default function MerchantDashboardPage() {
     }
   }, [liveAdditions])
 
-  const today = new Date().toLocaleDateString('en-IN', {
-    weekday: 'long',
-    day: 'numeric',
-    month: 'long',
-    timeZone: 'Asia/Kolkata',
-  })
+  // Date is set after mount so server and client HTML match.
+  const [today, setToday] = useState('')
+  useEffect(() => {
+    setToday(
+      new Date().toLocaleDateString('en-IN', {
+        weekday: 'long',
+        day: 'numeric',
+        month: 'long',
+        timeZone: 'Asia/Kolkata',
+      })
+    )
+  }, [])
 
   const QUICK_CHIPS = ['Fresh batch at 5 PM', 'Quiet now, come over', 'Special today:']
 
