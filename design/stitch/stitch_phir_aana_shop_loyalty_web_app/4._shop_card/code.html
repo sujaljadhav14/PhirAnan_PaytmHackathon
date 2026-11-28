@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+
+<html lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Sharma Tea Stall - Shop Card</title>
+<!-- Google Fonts: DM Sans -->
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&amp;display=swap" rel="stylesheet"/>
+<!-- Tailwind CSS CDN -->
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"DM Sans"', 'sans-serif'],
+          },
+          colors: {
+            ink: '#101A2B',
+            muted: '#4B5566',
+            cream: '#F7F4EC',
+            sheetBg: '#FCFAF5',
+            borderColor: '#DAD3C2',
+            amberAccent: '#F2A33A',
+            tealAccent: '#136B5E',
+            parkBlock: '#CBE0D5',
+            buildingBlock: '#E6DDC8',
+            buildingEdge: '#D2C7AE',
+            handleGray: '#B9C2D0',
+          }
+        }
+      }
+    }
+  </script>
+<!-- BEGIN: Custom Map & Perspective Styling -->
+<style data-purpose="map-perspective">
+    .perspective-stage {
+      perspective: 700px;
+    }
+    .isometric-plane {
+      transform: rotateX(42deg) rotateZ(-3deg) scale(1.08);
+      transform-origin: center center;
+    }
+    .shadow-block {
+      box-shadow: 0 8px 0 #D2C7AE;
+    }
+    .pin-shadow {
+      box-shadow: 0 4px 10px rgba(16, 26, 43, 0.25);
+    }
+    .btn-solid-shadow {
+      box-shadow: 3px 3px 0px rgba(16, 26, 43, 0.15);
+    }
+    .sheet-upward-shadow {
+      box-shadow: 0 -8px 24px -4px rgba(16, 26, 43, 0.08);
+    }
+  </style>
+<!-- END: Custom Map & Perspective Styling -->
+</head>
+<body class="bg-cream font-sans flex items-center justify-center min-h-screen m-0 p-0 text-ink antialiased select-none">
+<!-- BEGIN: Mobile Frame -->
+<main class="w-[390px] h-[844px] relative overflow-hidden bg-cream flex flex-col justify-between" data-purpose="mobile-container">
+<!-- BEGIN: TopMapStrip -->
+<header class="relative w-full h-[220px] overflow-hidden bg-cream shrink-0" data-purpose="isometric-map-header">
+<!-- Perspective Map Canvas -->
+<div class="perspective-stage absolute inset-0 w-full h-full flex items-center justify-center overflow-hidden pointer-events-none">
+<div class="isometric-plane relative w-[480px] h-[340px] grid grid-cols-3 gap-x-5 gap-y-6 pt-4 px-4">
+<!-- Row 1: Building blocks -->
+<div class="h-28 bg-buildingBlock rounded-2xl shadow-block border border-[#dfd4bd]"></div>
+<div class="h-28 bg-buildingBlock rounded-2xl shadow-block border border-[#dfd4bd]"></div>
+<div class="h-28 bg-parkBlock rounded-2xl shadow-block border border-[#b6cdbe]"></div>
+<!-- Row 2: Building blocks with interactive pins -->
+<div class="relative h-32 bg-buildingBlock rounded-2xl shadow-block border border-[#dfd4bd]">
+<!-- Sharma Tea Stall Location Pin -->
+<div class="absolute -top-6 left-1/2 -translate-x-1/2 flex flex-col items-center">
+<div class="w-12 h-12 bg-amberAccent rounded-full border-[3px] border-white flex items-center justify-center pin-shadow">
+<span class="text-ink font-bold text-lg leading-none">S</span>
+</div>
+<div class="mt-1 bg-white/95 px-2.5 py-1 rounded-md shadow-sm border border-borderColor/60 whitespace-nowrap">
+<span class="text-ink font-bold text-[11px] leading-tight block tracking-tight">Sharma Tea Stall</span>
+</div>
+</div>
+</div>
+<div class="relative h-32 bg-buildingBlock rounded-2xl shadow-block border border-[#dfd4bd] flex items-center justify-center">
+<!-- User Location Teal Dot -->
+<div class="relative flex items-center justify-center">
+<div class="w-10 h-10 rounded-full bg-[#136B5E]/30 flex items-center justify-center">
+<div class="w-5 h-5 rounded-full bg-tealAccent border-2 border-white shadow-sm"></div>
+</div>
+</div>
+</div>
+<div class="h-32 bg-buildingBlock rounded-2xl shadow-block border border-[#dfd4bd]"></div>
+</div>
+</div>
+<!-- Top gradient overlay for seamless fade -->
+<div class="absolute inset-x-0 top-0 h-16 bg-gradient-to-b from-cream via-cream/80 to-transparent pointer-events-none z-10"></div>
+</header>
+<!-- END: TopMapStrip -->
+<!-- BEGIN: BottomSheet -->
+<section class="relative z-20 flex-1 w-full bg-sheetBg rounded-t-[28px] border-t-2 border-x-2 border-borderColor sheet-upward-shadow flex flex-col px-5 pt-3 pb-6 -mt-8" data-purpose="shop-details-sheet">
+<!-- Drag Handle -->
+<div class="w-full flex justify-center pb-3" data-purpose="sheet-handle">
+<div class="w-11 h-1 bg-handleGray rounded-full"></div>
+</div>
+<!-- Shop Identity Header -->
+<div class="flex items-center space-x-3.5 mb-4" data-purpose="shop-header">
+<div class="w-12 h-12 rounded-full bg-amberAccent flex items-center justify-center shrink-0">
+<span class="text-ink text-xl font-bold leading-none">S</span>
+</div>
+<div class="flex flex-col">
+<h1 class="text-ink font-bold text-2xl leading-tight">Sharma Tea Stall</h1>
+<p class="text-muted text-[14px] font-normal leading-normal">Marol · 120 m away</p>
+</div>
+</div>
+<!-- Visit Metrics Badges -->
+<div class="flex items-center space-x-2.5 mb-4" data-purpose="visit-badges">
+<span class="inline-flex items-center bg-sheetBg border-2 border-borderColor rounded-xl px-3.5 py-1.5 text-[14px] font-bold text-ink leading-tight">
+          3 visits
+        </span>
+<span class="inline-flex items-center bg-sheetBg border-2 border-borderColor rounded-xl px-3.5 py-1.5 text-[14px] font-bold text-ink leading-tight">
+          Last visit 11 days ago
+        </span>
+</div>
+<!-- Message from Shop Card -->
+<article class="bg-sheetBg border-2 border-borderColor rounded-2xl p-4 mb-5" data-purpose="shop-message-card">
+<h2 class="text-tealAccent text-[12px] font-bold tracking-[2px] uppercase mb-2.5">
+          LATEST FROM THE SHOP
+        </h2>
+<!-- Speech Bubble -->
+<div class="bg-white border border-borderColor rounded-xl p-3.5 mb-3 shadow-[0_1px_2px_rgba(0,0,0,0.03)]" data-purpose="speech-bubble">
+<p class="text-ink font-medium text-[15px] leading-snug">
+            Priya ji, aaj shaam baarish hai. Garam chai taiyaar hai, aaiye!
+          </p>
+</div>
+<!-- Translation -->
+<div class="text-[14px] leading-relaxed">
+<span class="font-bold text-tealAccent mr-1">In English:</span>
+<span class="text-muted font-normal">Priya, it is raining this evening. Hot chai is ready, come over!</span>
+</div>
+</article>
+<!-- Primary & Secondary CTAs -->
+<div class="flex flex-col space-y-3 mb-4" data-purpose="action-buttons">
+<!-- WhatsApp Action Button -->
+<button class="w-full h-14 bg-ink rounded-2xl flex items-center justify-center text-sheetBg font-bold text-[16px] btn-solid-shadow active:scale-[0.99] transition-transform" type="button">
+          Message the shop on WhatsApp
+        </button>
+<!-- Directions Action Button -->
+<button class="w-full h-[52px] bg-sheetBg border-2 border-ink rounded-2xl flex items-center justify-center text-ink font-bold text-[16px] active:scale-[0.99] transition-transform" type="button">
+          Get directions
+        </button>
+</div>
+<!-- Footer Links & Context -->
+<div class="flex flex-col items-center space-y-2 mt-auto" data-purpose="footer-links">
+<a class="text-muted underline text-[14px] font-medium hover:text-ink transition-colors" href="#stop-messages">
+          Stop messages from this shop
+        </a>
+<p class="text-muted/70 text-[12px] font-normal tracking-wide text-center">
+          Concept screen with sample data
+        </p>
+</div>
+</section>
+<!-- END: BottomSheet -->
+</main>
+<!-- END: Mobile Frame -->
+</body></html>

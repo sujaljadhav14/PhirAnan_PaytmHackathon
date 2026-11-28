@@ -1,0 +1,74 @@
+# Plan
+
+Hours are my rough estimates for one coder (Claude Code) plus the user testing on a phone; they will move. Tick boxes as you go and update "Current status" in `CLAUDE.md`. If time is short, **cut from the bottom**: the order of value is 1 join/stamp/feed → 2 agent in rules mode with trace → 3 passport map → 4 LLM modes → 5 scoreboard/neighbours → 6 polish.
+
+## Checkpoints (stop and report to the user)
+
+- **Checkpoint 1:** every screen exists on mock data, mobile and desktop, user approves the look.
+- **Checkpoint 2:** on the deployed Vercel URL, a real shop is created by scanning a Paytm QR; a second phone joins and stamps; the dashboard feed shows it live.
+- **Checkpoint 3:** the agent makes a plan with trace in rules mode, then single, then loop (if a key exists), and WhatsApp opens with the message.
+- **Checkpoint 4:** full demo rehearsal from `docs/DEMO_SCRIPT.md`, backup video recorded by the user.
+
+## Phase 0 — Scaffold and first deploy (about 0.75 h; needs the user for `docs/DEPLOY.md` steps 1–3, about 20–30 min, in parallel)
+- [ ] `git init` if needed; ONE Next.js app (App Router, TypeScript, Tailwind) at the repo root, folders per `docs/ARCHITECTURE.md` §2
+- [ ] Convert `config.yaml` to `src/config.ts` (same keys), delete the YAML
+- [ ] Drizzle + postgres.js client (`prepare: false`), `drizzle.config.ts`, scripts `db:push`, `db:seed`, `test`
+- [ ] `/api/health` returning `status`, `db` (a real `select 1`), `data_mode`
+- [ ] Tokens from `docs/UI_SPEC.md`, DM Sans, router with all routes as placeholders
+- [ ] README with PowerShell commands and pinned versions
+- [ ] **First deploy check** (once the user has done DEPLOY.md): `/api/health` on the Vercel URL shows `db: ok`; open it on a phone
+- [ ] Fallback if Vercel or Supabase sign-up is blocked: keep building Phase 1 and run locally; tell the user; any hosted Postgres works by changing the two connection strings
+
+## Phase 1 — UI on mock data (about 3 h)
+- [ ] Shared components (`docs/UI_SPEC.md` §7), `Ribbon` "SAMPLE UI FIXTURE — not real data"
+- [ ] Customer: C1–C5 incl. states; lane map with MapLibre (tilt, pins, attribution) on mock shops
+- [ ] Merchant: M1 scanner UI (camera loop with jsQR already decoding a real QR image is a bonus), M2–M9, trace timeline and proposal cards on a mock run
+- [ ] Mobile 390 and desktop 1366 checked; screenshots for the user
+- [ ] **Checkpoint 1** — stop
+
+## Phase 2 — Backend core (about 1.5 h)
+- [ ] Drizzle schema (`src/server/db/schema.ts`), `db:push`, RLS enabled on every table with no policies
+- [ ] `upi-parser` with the two fixtures from `docs/RESEARCH.md`
+- [ ] Route handlers: onboarding, join/stamp (one per day), feed, dashboard, passport (without weather), stop links
+- [ ] Phone normalisation (`^[6-9]\d{9}$`), masked labels, token hashing (SHA-256), `DEV_TOKEN` on dev routes
+- [ ] Smoke tests (vitest): one stamp per day; consent per shop; parser
+- [ ] `src/server/seed.ts` and `/api/dev/seed`, `/api/dev/reset`; `data_mode` honest
+- [ ] Fallback if stuck: one fixed lane (skip lane auto-assignment) and skip the geo check
+
+## Phase 3 — Wire the UI to the API and deploy (about 1 h)
+- [ ] `src/lib/api.ts`; replace mocks screen by screen; keep mocks only behind the fixture ribbon
+- [ ] Camera QR scan end to end; upload and manual fallbacks
+- [ ] Push to GitHub, Vercel deploys; test on the user's phone; **Checkpoint 2**
+
+## Phase 4 — Passport, weather, quests (about 1.5 h)
+- [ ] `services/weather.ts` (Open-Meteo, 30-minute cache in the `weather_cache` table, null on error)
+- [ ] Passport endpoint with anonymous "?" pins; weekly quest; quest reason built from weather and category
+- [ ] Shop card endpoint with latest message and WhatsApp/directions links
+- [ ] Fallback: no weather chip, quest text without rain
+
+## Phase 5 — Growth agent (about 3 h)
+- [ ] Tools, guardrails, templates, trace builder; **rules mode first** and the Plan screen working with it
+- [ ] Provider adapter (`llm.ts`) with timeout; **single mode**; then **loop mode** with `submit_plan`; `maxDuration` set on the agent route
+- [ ] Fallback chain and honest `fallback_used` banner; cached last plan per shop (in `agent_runs`)
+- [ ] Smoke tests per `docs/AGENT.md` §10; try the same prompt on two models and give the user the Hindi/Marathi output to read
+- [ ] **Checkpoint 3**
+- [ ] Fallback if tool calling is unreliable: ship single mode as the AI step, label it an AI step in a workflow, keep the trace
+
+## Phase 6 — Scoreboard and neighbours (about 1 h)
+- [ ] Scoreboard with honest labels and the minimum-messages rule
+- [ ] `neighbour_shops` tool and "neighbour" proposals; Tier B: invite flow, "reward given"
+- [ ] `from=` attribution for "new via neighbour"
+
+## Phase 7 — Demo hardening (about 1.5 h)
+- [ ] Seed one sample lane (3 shops, about 30 sample visits) flagged `is_sample`; ribbon visible
+- [ ] Projector view (M9/W2), poster print, "Open on my laptop" link
+- [ ] Production env vars checked on Vercel (`PUBLIC_BASE_URL`, `DEV_TOKEN`, LLM keys); Supabase project not paused; hotspot test; cached plan; user records backup video
+- [ ] Rehearse `docs/DEMO_SCRIPT.md`; **Checkpoint 4**
+
+## V2 — Paytm-verified stamp (only if the teammate gets test keys; about 2 h)
+- [ ] `app/api/pay/*`: create order, checkout redirect, callback with checksum verification, Transaction Status call, `create_visit(source="paytm_verified", txn_id, amount)`
+- [ ] UI: "Pay and collect stamp" on C1 in addition to the plain stamp; stamps show a "Verified payment" pill
+- [ ] Never claim verified for scan-only stamps
+
+## Out of plan (do not build)
+See the Cut list in `CLAUDE.md`.

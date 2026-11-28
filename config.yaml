@@ -1,0 +1,61 @@
+# Phir Aana tunables. No magic numbers in code.
+# Phase 0: convert this file into src/config.ts (same keys, typed), then delete it so there is one source of truth.
+app:
+  name: Phir Aana
+  timezone: Asia/Kolkata
+  languages: [en, hi, mr]
+  default_language: en
+  country_code: "91"
+
+stamps:
+  max_per_customer_per_shop_per_day: 1
+  geo_radius_m: 300            # generous; only sets geo_ok, never blocks a stamp
+  reward_after_default: 5
+  reward_after_min: 3
+  reward_after_max: 10
+
+lane:
+  join_radius_m: 500           # a new shop joins the nearest lane within this distance, else creates one
+  neighbour_radius_m: 400      # neighbour_shops tool distance cap
+  quest_target_default: 3      # distinct shops to visit in a week
+
+agent:
+  max_proposals_per_run: 3
+  max_proposals_per_shop_per_day: 3
+  max_tool_calls: 8            # loop mode; about 6 expected
+  llm_timeout_s: 20
+  customer_cooldown_days: 7    # one message per customer per week per shop
+  winback_after_days: 10
+  min_visits_for_winback: 2
+  slow_window_hours: 2
+  rain_probability_threshold: 60   # percent; rain may be mentioned only at or above this
+  rain_mention_categories: [tea, cafe, snacks, bakery, juice]
+  message_max_chars: 220
+  candidate_limit: 15
+  poor_fit_categories: [kirana]    # show an onboarding hint: daily-need shops benefit less
+
+scoreboard:
+  return_window_days: 7
+  min_messages_to_show_ratio: 5    # below this, show counts only and a "too few to read much into" note
+
+weather:
+  provider: open-meteo
+  cache_minutes: 30
+
+categories: [tea, cafe, bakery, juice, snacks, salon, tailor, repair, kirana, other]
+
+complementary_categories:        # used by neighbour_shops; both directions are applied
+  tea: [bakery, snacks]
+  cafe: [bakery, salon]
+  bakery: [tea, cafe, juice]
+  juice: [snacks, bakery]
+  snacks: [tea, juice]
+  salon: [cafe, tea]
+  tailor: [cafe, tea]
+  repair: [tea, cafe]
+  kirana: []
+  other: []
+
+dev:
+  seed_lane_name: Marol Lane
+  seed_center: {lat: 19.1136, lon: 72.8697}   # approximate; adjust on the day
