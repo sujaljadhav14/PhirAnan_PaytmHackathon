@@ -2,13 +2,21 @@
 import React, { useState } from 'react'
 import { useRouter } from 'next/navigation'
 import dynamic from 'next/dynamic'
+import Link from 'next/link'
 import { CameraScanner } from '@/src/components/CameraScanner'
 import { PhirAanaLogo } from '@/src/components/PhirAanaLogo'
-import { Ribbon } from '@/src/components/Ribbon'
-import { PrimaryButton, SecondaryButton } from '@/src/components/Button'
+import { PrimaryButton } from '@/src/components/Button'
+import { JoinQr } from '@/src/components/JoinQr'
 import type { ParsedUpiQr } from '@/src/lib/qr'
 import { parseUpiQr, maskUpiId, isValidUpiId } from '@/src/lib/qr'
+import { api, tokens } from '@/src/lib/api'
 import { config } from '@/src/config'
+
+// MapLibre touches window, so the location picker only renders in the browser.
+const LocationPicker = dynamic(() => import('@/src/components/LocationPicker').then((m) => m.LocationPicker), {
+  ssr: false,
+  loading: () => <div className="w-full h-44 rounded-card bg-mapBlock/40 animate-pulse" />,
+})
 
 type Step = 'scan' | 'details' | 'ready'
 
@@ -38,6 +46,9 @@ export default function MerchantNewPage() {
     laneOptIn: true,
   })
   const [isCreating, setIsCreating] = useState(false)
+  const [location, setLocation] = useState<{ lat: number; lon: number } | null>(null)
+  const [createError, setCreateError] = useState<string | null>(null)
+  const [created, setCreated] = useState<{ joinUrl: string; merchantToken: string; shopName: string } | null>(null)
 
   const handleScanned = (result: ParsedUpiQr) => {
     setScanned(result)
@@ -82,14 +93,48 @@ export default function MerchantNewPage() {
   }
 
   const handleCreate = async () => {
+    if (!location) {
+      setCreateError('Set your shop location first.')
+      return
+    }
+    if (form.whatsappPhone && !/^[6-9]\d{9}$/.test(form.whatsappPhone)) {
+      setCreateError('Enter a valid 10-digit WhatsApp number, or leave it empty.')
+      return
+    }
+    setCreateError(null)
     setIsCreating(true)
-    await new Promise(r => setTimeout(r, 800))
-    setIsCreating(false)
-    setStep('ready')
+    try {
+      const res = await api.onboard({
+        upi_id: scanned?.pa,
+        upi_name: scanned?.pn || undefined,
+        name: form.name.trim(),
+        category: form.category,
+        lat: location.lat,
+        lon: location.lon,
+        reward_text: form.rewardText.trim(),
+        reward_after: form.rewardAfter,
+        whatsapp_phone: form.whatsappPhone || undefined,
+        lane_opt_in: form.laneOptIn,
+      })
+      tokens.setMerchant(res.merchant_token)
+      setCreated({ joinUrl: res.join_url, merchantToken: res.merchant_token, shopName: res.shop.name })
+      setStep('ready')
+    } catch (e) {
+      setCreateError(e instanceof Error ? e.message : 'Could not create the shop. Try again.')
+    } finally {
+      setIsCreating(false)
+    }
   }
 
-  if (step === 'ready') {
-    return <ReadyStep shopName={form.name} onDashboard={() => router.push('/merchant')} />
+  if (step === 'ready' && created) {
+    return (
+      <ReadyStep
+        shopName={created.shopName}
+        joinUrl={created.joinUrl}
+        merchantToken={created.merchantToken}
+        onDashboard={() => router.push('/merchant')}
+      />
+    )
   }
 
   if (step === 'details') {
@@ -147,6 +192,12 @@ export default function MerchantNewPage() {
               )}
             </div>
 
+            {/* Location */}
+            <div>
+              <label className="text-muted text-xs font-medium block mb-1">Shop location</label>
+              <LocationPicker value={location} onChange={setLocation} />
+            </div>
+
             {/* WhatsApp number */}
             <div>
               <label className="text-muted text-xs font-medium block mb-1">WhatsApp number</label>
@@ -155,7 +206,7 @@ export default function MerchantNewPage() {
                 <input
                   value={form.whatsappPhone}
                   onChange={e => setForm(f => ({ ...f, whatsappPhone: e.target.value.replace(/\D/g, '').slice(0, 10) }))}
-                  placeholder="98765 43210"
+                  placeholder="98XXX XXX10"
                   type="tel"
                   inputMode="numeric"
                   className="flex-1 bg-transparent border-0 text-ink text-base font-medium focus:outline-none"
@@ -209,7 +260,15 @@ export default function MerchantNewPage() {
             </div>
           </div>
 
-          <PrimaryButton onClick={handleCreate} disabled={!form.name || isCreating}>
+          <p className="text-muted text-xs -mb-2">
+            Your WhatsApp number is used only for the &ldquo;Message the shop&rdquo; button on your customers&apos; shop card.
+          </p>
+          {createError && (
+            <p className="text-danger text-sm" role="alert">
+              {createError}
+            </p>
+          )}
+          <PrimaryButton onClick={handleCreate} disabled={!form.name.trim() || !form.rewardText.trim() || !location || isCreating}>
             {isCreating ? 'Creating…' : 'Create my shop'}
           </PrimaryButton>
         </div>
@@ -286,7 +345,9 @@ export default function MerchantNewPage() {
             <button onClick={() => setUseManual(true)} className="text-muted text-sm underline">
               Type details instead
             </button>
-            <p className="text-muted text-xs text-center">Concept screen with sample data</p>
+            <Link href="/merchant/enter" className="text-muted text-xs underline min-h-[32px]">
+              I already have a shop
+            </Link>
           </div>
         )}
       </div>
@@ -294,10 +355,21 @@ export default function MerchantNewPage() {
   )
 }
 
-function ReadyStep({ shopName, onDashboard }: { shopName: string; onDashboard: () => void }) {
+
+function ReadyStep({
+  shopName,
+  joinUrl,
+  merchantToken,
+  onDashboard,
+}: {
+  shopName: string
+  joinUrl: string
+  merchantToken: string
+  onDashboard: () => void
+}) {
   const [copied, setCopied] = useState(false)
-  const joinUrl = `${typeof window !== 'undefined' ? window.location.origin : ''}/j/SHARMA`
-  const laptopLink = `${typeof window !== 'undefined' ? window.location.origin : ''}/merchant/enter#mock-merchant-token`
+  // The token rides in the URL fragment, which browsers never send to a server.
+  const laptopLink = `${window.location.origin}/merchant/enter#${merchantToken}`
 
   const handleCopy = async () => {
     try {
@@ -309,83 +381,53 @@ function ReadyStep({ shopName, onDashboard }: { shopName: string; onDashboard: (
 
   return (
     <main className="min-h-screen bg-paper flex flex-col max-w-[480px] mx-auto">
-      {/* Phase 1: the shop is not saved yet and the join link uses the sample shop code */}
-      <Ribbon />
       <div className="flex flex-col px-4 pt-6 pb-6">
-      <PhirAanaLogo size="xs" />
-      <div
-        className="relative bg-card border-2 border-warmBorder rounded-card p-6 flex flex-col items-center text-center my-4"
-        style={{ boxShadow: '4px 4px 0px rgba(16, 26, 43, 0.08)' }}
-      >
-        {/* Corner dots */}
-        <div className="absolute top-3 left-3 w-2 h-2 rounded-full bg-paper" />
-        <div className="absolute top-3 right-3 w-2 h-2 rounded-full bg-paper" />
-        <div className="absolute bottom-3 left-3 w-2 h-2 rounded-full bg-paper" />
-        <div className="absolute bottom-3 right-3 w-2 h-2 rounded-full bg-paper" />
-
-        {/* QR Code placeholder — real qrcode library */}
+        <PhirAanaLogo size="xs" />
         <div
-          className="p-3.5 bg-card border-2 border-ink rounded-xl flex items-center justify-center mb-4"
-          style={{ boxShadow: '3px 3px 0px rgba(16, 26, 43, 0.1)' }}
+          className="relative bg-card border-2 border-warmBorder rounded-card p-6 flex flex-col items-center text-center my-4"
+          style={{ boxShadow: '4px 4px 0px rgba(16, 26, 43, 0.08)' }}
         >
-          <QrCodePlaceholder />
+          <div
+            className="p-3.5 bg-card border-2 border-ink rounded-xl flex items-center justify-center mb-4"
+            style={{ boxShadow: '3px 3px 0px rgba(16, 26, 43, 0.1)' }}
+          >
+            <JoinQr url={joinUrl} />
+          </div>
+          <p className="text-ink font-bold text-base tracking-tight">Scan after you pay to collect a stamp</p>
+          <h2 className="text-ink font-bold text-[22px] leading-[28px] mt-1">{shopName}</h2>
+          <p className="text-muted text-xs font-mono mt-2 break-all">{joinUrl}</p>
         </div>
 
-        <p className="text-ink font-bold text-base tracking-tight">Scan after you pay to collect a stamp</p>
-        <h2 className="text-ink font-bold text-[22px] leading-[28px] mt-1">{shopName || 'Your Shop'}</h2>
-      </div>
+        <p className="text-muted text-[13px] text-center mb-4">Put this next to your Paytm QR.</p>
 
-      <p className="text-muted text-[13px] text-center mb-4">Put this next to your Paytm QR.</p>
-
-      <div className="flex flex-col gap-2.5">
-        <a
-          href={`https://wa.me/?text=${encodeURIComponent(`Join my loyalty programme: ${joinUrl}`)}`}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="w-full h-14 bg-ink text-card font-bold text-base rounded-btn flex items-center justify-center gap-2"
-          style={{ boxShadow: '3px 3px 0px rgba(16, 26, 43, 0.15)' }}
-        >
-          Share on WhatsApp
-        </a>
-        <button
-          onClick={() => window.print()}
-          className="w-full h-[52px] bg-card text-ink font-bold text-base rounded-btn border-2 border-ink flex items-center justify-center gap-2"
-        >
-          Print poster
-        </button>
-        <button onClick={onDashboard} className="text-muted text-[15px] font-bold underline text-center py-2">
-          Open my dashboard
-        </button>
-        <div className="bg-paper border-2 border-warmBorder rounded-card p-3 mt-1">
-          <p className="text-muted text-xs font-medium mb-2">Open on my laptop:</p>
-          <p className="text-ink text-xs font-mono break-all mb-2">{laptopLink}</p>
-          <button onClick={handleCopy} className="text-teal text-xs font-bold underline">
-            {copied ? 'Copied!' : 'Copy link'}
+        <div className="flex flex-col gap-2.5">
+          <a
+            href={`https://wa.me/?text=${encodeURIComponent(`Collect a stamp at ${shopName} on Phir Aana: ${joinUrl}`)}`}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="w-full h-14 bg-ink text-card font-bold text-base rounded-btn flex items-center justify-center gap-2"
+            style={{ boxShadow: '3px 3px 0px rgba(16, 26, 43, 0.15)' }}
+          >
+            Share on WhatsApp
+          </a>
+          <Link
+            href="/merchant/qr"
+            className="w-full h-[52px] bg-card text-ink font-bold text-base rounded-btn border-2 border-ink flex items-center justify-center gap-2"
+          >
+            Print poster
+          </Link>
+          <button onClick={onDashboard} className="text-muted text-[15px] font-bold underline text-center py-2 min-h-[48px]">
+            Open my dashboard
           </button>
+          <div className="bg-paper border-2 border-warmBorder rounded-card p-3 mt-1">
+            <p className="text-muted text-xs font-medium mb-2">Open on my laptop (keep this link private: it opens your dashboard):</p>
+            <p className="text-ink text-xs font-mono break-all mb-2">{laptopLink}</p>
+            <button onClick={handleCopy} className="text-teal text-xs font-bold underline min-h-[32px]">
+              {copied ? 'Copied!' : 'Copy link'}
+            </button>
+          </div>
         </div>
-        <p className="text-muted text-xs text-center">Concept screen with sample data</p>
-      </div>
       </div>
     </main>
   )
-}
-
-function QrCodePlaceholder() {
-  const [dataUrl, setDataUrl] = React.useState<string | null>(null)
-  React.useEffect(() => {
-    const url = `${window.location.origin}/j/SHARMA`
-    import('qrcode').then((QRCode) => {
-      QRCode.toDataURL(url, {
-        width: 172,
-        margin: 1,
-        color: { dark: '#101A2B', light: '#FCFAF5' },
-      }).then(setDataUrl)
-    })
-  }, [])
-
-  if (!dataUrl) {
-    return <div className="w-[172px] h-[172px] bg-paper animate-pulse rounded" />
-  }
-  // eslint-disable-next-line @next/next/no-img-element
-  return <img src={dataUrl} alt="Shop join QR code" width={172} height={172} />
 }
