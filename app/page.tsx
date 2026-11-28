@@ -1,67 +1,54 @@
 import Link from 'next/link'
-import { QrCode, Store, ArrowRight } from 'lucide-react'
-import { PhirAanaLogo } from '@/src/components/PhirAanaLogo'
+import { LandingNav } from '@/src/components/landing/LandingNav'
+import { HeroMapVisual } from '@/src/components/landing/HeroMapVisual'
+import { TwoJourneysSection } from '@/src/components/landing/TwoJourneysSection'
+import { HowItWorksSection } from '@/src/components/landing/HowItWorksSection'
+import { LocalQuestSection } from '@/src/components/landing/LocalQuestSection'
+import { MerchantsSection } from '@/src/components/landing/MerchantsSection'
+import { FinalCtaFooter } from '@/src/components/landing/FinalCtaFooter'
 
-// Small landing (docs/UI_SPEC.md §4): two doors, nothing else.
-// No numbers, no claims: this page shows no data at all.
+// Landing page (the teammate's long layout, restyled to the Stitch "warm paper and ink"
+// tokens). Pictures are drawings with made-up shops and carry a "Sample illustration"
+// tag; the page shows no real data and makes no claims about sales.
 export default function Home() {
   return (
-    <main className="min-h-screen bg-paper flex flex-col max-w-[480px] mx-auto px-6 pt-8 pb-6">
-      <PhirAanaLogo size="sm" />
+    <div className="min-h-screen bg-paper text-ink overflow-x-hidden">
+      <LandingNav />
 
-      <div className="mt-10">
-        <h1 className="text-ink font-bold text-headline-lg-mobile tracking-tight">Come again.</h1>
-        <p className="text-muted text-body-lg mt-2">
-          Collect a stamp after you pay at a small shop. The shop remembers you and invites you back.
-        </p>
-      </div>
-
-      <div className="flex flex-col gap-4 mt-8">
-        {/* Customer door */}
-        <div className="bg-card border-2 border-warmBorder rounded-card p-5 shadow-card">
-          <div className="flex items-center gap-3">
-            <span className="w-12 h-12 rounded-full bg-amber border-2 border-ink flex items-center justify-center shrink-0">
-              <QrCode className="w-6 h-6 text-ink" aria-hidden="true" />
-            </span>
-            <div>
-              <h2 className="text-ink font-bold text-title-md">I&apos;m a customer</h2>
-              <p className="text-muted text-body-md">Scan the Phir Aana QR at a shop after you pay.</p>
+      <main>
+        <section className="bg-paper pt-12 pb-20 md:pt-20 md:pb-28">
+          <div className="max-w-[1180px] mx-auto px-6 md:px-10 grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-10 items-center">
+            <div className="lg:col-span-6">
+              <span className="text-xs font-bold tracking-[3px] uppercase text-teal block mb-5">Phir Aana · come again</span>
+              <h1 className="text-[44px] leading-[50px] sm:text-[56px] sm:leading-[62px] lg:text-[64px] lg:leading-[70px] font-bold text-ink tracking-tight mb-4">
+                Come again.
+              </h1>
+              <p className="text-xl sm:text-2xl leading-snug text-ink mb-4">Your lane has more to discover.</p>
+              <p className="text-base sm:text-lg leading-relaxed text-muted max-w-lg mb-8">
+                After you pay a small shop, scan once to collect a stamp. Find the other shops on your lane, and give the shops
+                you love a reason to see you again.
+              </p>
+              <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3.5">
+                <Link href="/lane" className="px-7 h-14 rounded-btn font-bold text-ink bg-amber border-2 border-ink shadow-btn flex items-center justify-center">
+                  Explore your lane
+                </Link>
+                <Link href="/merchant/new" className="px-7 h-14 rounded-btn font-bold text-ink bg-card border-2 border-ink flex items-center justify-center">
+                  I&apos;m a shop owner
+                </Link>
+              </div>
+            </div>
+            <div className="lg:col-span-6">
+              <HeroMapVisual />
             </div>
           </div>
-          <Link
-            href="/lane"
-            className="mt-4 min-h-[48px] w-full rounded-btn border-2 border-ink bg-card text-ink font-bold flex items-center justify-center gap-2"
-          >
-            See my lane map <ArrowRight className="w-4 h-4" aria-hidden="true" />
-          </Link>
-        </div>
+        </section>
 
-        {/* Merchant door */}
-        <div className="bg-card border-2 border-warmBorder rounded-card p-5 shadow-card">
-          <div className="flex items-center gap-3">
-            <span className="w-12 h-12 rounded-full bg-teal flex items-center justify-center shrink-0">
-              <Store className="w-6 h-6 text-card" aria-hidden="true" />
-            </span>
-            <div>
-              <h2 className="text-ink font-bold text-title-md">I own a shop</h2>
-              <p className="text-muted text-body-md">Scan your Paytm QR to set up your shop.</p>
-            </div>
-          </div>
-          <Link
-            href="/merchant/new"
-            className="mt-4 h-14 w-full rounded-btn bg-ink text-card font-bold flex items-center justify-center shadow-btn"
-          >
-            Set up my shop
-          </Link>
-          <Link href="/merchant" className="mt-3 min-h-[48px] w-full text-muted text-sm underline flex items-center justify-center">
-            Open my dashboard
-          </Link>
-        </div>
-      </div>
-
-      <footer className="mt-auto pt-10 text-center">
-        <p className="text-muted text-xs">Concept prototype, not affiliated with Paytm.</p>
-      </footer>
-    </main>
+        <TwoJourneysSection />
+        <HowItWorksSection />
+        <LocalQuestSection />
+        <MerchantsSection />
+        <FinalCtaFooter />
+      </main>
+    </div>
   )
 }

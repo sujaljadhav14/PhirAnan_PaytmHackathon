@@ -87,6 +87,7 @@ Deploy = push to GitHub; Vercel deploys. One-time setup steps: `docs/DEPLOY.md`.
 - 2026-11-28 — SQL, not MongoDB.
 - 2026-11-28 (evening) — **Stack changed for easy deployment:** one Next.js app on Vercel + Supabase Postgres (Drizzle). This replaces the earlier plan of Vite + FastAPI + SQLite + tunnel. Reasons: one project, git-push deploy, a stable HTTPS URL (camera works, QR codes never break), no second server, no tunnel. The earlier objection to Next.js was static export; on Vercel it runs as a server.
 - 2026-11-28 — LLM provider is decided later and read from env; start on `AGENT_MODE=rules` so the app never depends on a key.
+- 2026-11-29 — **Landing page:** the user chose the teammate's long landing (7 sections) over the small spec landing in `docs/UI_SPEC.md` §4. Restyled to the Stitch tokens; wording fixed (no "verified", no growth claims); every picture is tagged "Sample illustration — not real data" and its made-up shops live in `src/lib/mock/landing.ts`.
 - 2026-11-28 — Decoded sample of a real Paytm personal-type UPI QR: `upi://pay?pa=<id>&pn=<name>` (no `mc=` field). Shop name must be editable after the scan.
 
 ## Current status (keep this section current)
