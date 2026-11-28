@@ -42,26 +42,26 @@ Hours are my rough estimates for one coder (Claude Code) plus the user testing o
 
 ## Phase 4 — Passport, weather, quests (about 1.5 h)
 - [x] `services/weather.ts` (Open-Meteo, 30-minute cache in the `weather_cache` table, null on error)
-- [ ] Passport endpoint with anonymous "?" pins; weekly quest; quest reason built from weather and category
-- [ ] Shop card endpoint with latest message and WhatsApp/directions links
-- [ ] Fallback: no weather chip, quest text without rain
+- [x] Passport endpoint with anonymous "?" pins; weekly quest; quest reason built from weather and category
+- [x] Shop card endpoint with latest message and WhatsApp/directions links
+- [x] Fallback: no weather chip, quest text without rain
 
 ## Phase 5 — Growth agent (about 3 h)
 - [x] Tools, guardrails, templates, trace builder; **rules mode first** and the Plan screen working with it
 - [x] Provider adapter (`llm.ts`) with timeout; **single mode**; then **loop mode** with `submit_plan`; `maxDuration` set on the agent route (tested with a fake LLM; no real key yet)
 - [x] Fallback chain and honest `fallback_used` banner; cached last plan per shop (in `agent_runs`)
-- [ ] Smoke tests per `docs/AGENT.md` §10; try the same prompt on two models and give the user the Hindi/Marathi output to read
+- [ ] Smoke tests per `docs/AGENT.md` §10 (done, fake LLM); try the same prompt on two models and give the user the Hindi/Marathi output to read (waits for a key)
 - [ ] **Checkpoint 3**
 - [ ] Fallback if tool calling is unreliable: ship single mode as the AI step, label it an AI step in a workflow, keep the trace
 
 ## Phase 6 — Scoreboard and neighbours (about 1 h)
-- [ ] Scoreboard with honest labels and the minimum-messages rule
-- [ ] `neighbour_shops` tool and "neighbour" proposals; Tier B: invite flow, "reward given"
-- [ ] `from=` attribution for "new via neighbour"
+- [x] Scoreboard with honest labels and the minimum-messages rule
+- [ ] `neighbour_shops` tool and "neighbour" proposals (done); Tier B: invite flow (not built), "reward given" (done)
+- [x] `from=` attribution for "new via neighbour"
 
 ## Phase 7 — Demo hardening (about 1.5 h)
-- [ ] Seed one sample lane (3 shops, about 30 sample visits) flagged `is_sample`; ribbon visible
-- [ ] Projector view (M9/W2), poster print, "Open on my laptop" link
+- [x] Seed one sample lane (8 shops, about 30 sample visits) flagged `is_sample`; ribbon visible
+- [x] Projector view (M9/W2), poster print, "Open on my laptop" link
 - [ ] Production env vars checked on Vercel (`PUBLIC_BASE_URL`, `DEV_TOKEN`, LLM keys); Supabase project not paused; hotspot test; cached plan; user records backup video
 - [ ] Rehearse `docs/DEMO_SCRIPT.md`; **Checkpoint 4**
 
