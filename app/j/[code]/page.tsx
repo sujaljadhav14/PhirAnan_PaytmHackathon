@@ -262,7 +262,7 @@ function StampedScreen({
     <main className="min-h-screen bg-paper flex flex-col max-w-[480px] mx-auto">
       <DataRibbon mode={joinResult.shop.is_sample ? 'sample_mixed' : 'live'} />
       <div className="flex flex-col px-6 pt-10 pb-6 flex-1 items-center justify-between">
-        <div className="flex flex-col items-center gap-4 mt-6">
+        <div className="flex flex-col items-center gap-4 mt-6 w-full">
           <StampBadge tilted size="lg" />
           <div className="text-center">
             <p className="text-muted text-sm font-medium">You are now a regular at</p>

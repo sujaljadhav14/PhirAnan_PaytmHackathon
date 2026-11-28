@@ -36,8 +36,8 @@ Hours are my rough estimates for one coder (Claude Code) plus the user testing o
 - [ ] Fallback if stuck: one fixed lane (skip lane auto-assignment) and skip the geo check
 
 ## Phase 3 — Wire the UI to the API and deploy (about 1 h)
-- [ ] `src/lib/api.ts`; replace mocks screen by screen; keep mocks only behind the fixture ribbon
-- [ ] Camera QR scan end to end; upload and manual fallbacks
+- [x] `src/lib/api.ts`; replace mocks screen by screen; keep mocks only behind the fixture ribbon (only `/merchant/plan` is still mock, until Phase 5)
+- [ ] Camera QR scan end to end; upload and manual fallbacks (manual entry → real shop checked in the browser; camera and upload need a phone over HTTPS)
 - [ ] Push to GitHub, Vercel deploys; test on the user's phone; **Checkpoint 2**
 
 ## Phase 4 — Passport, weather, quests (about 1.5 h)

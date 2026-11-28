@@ -74,7 +74,7 @@ export default function MerchantScoreboardPage() {
                     <span className="text-[44px] font-bold text-ink leading-[48px] tracking-tight">{data.stamps_week}</span>
                     <p className="text-base text-muted mt-1 font-medium">Stamps in the last 7 days</p>
                     <p className="text-xs text-muted mt-1">
-                      {data.unique_customers} customers · {data.repeat_customers} regulars (2+ visits)
+                      {data.unique_customers} customer{data.unique_customers === 1 ? '' : 's'} · {data.repeat_customers} regular{data.repeat_customers === 1 ? '' : 's'} (2+ visits)
                     </p>
                   </div>
                   <div className="w-10 h-10 rounded-full bg-amber/20 flex items-center justify-center text-ink">
