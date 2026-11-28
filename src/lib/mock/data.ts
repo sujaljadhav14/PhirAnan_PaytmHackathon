@@ -240,15 +240,32 @@ export const MOCK_CUSTOMERS: CustomerRow[] = [
 
 export const MOCK_SHOP_CARD: ShopCard = {
   shop: MOCK_SHOP,
+  categoryLabel: 'Local Tea & Snacks',
+  distanceM: 120,
+  lat: 19.1144,
+  lon: 72.8689,
+  collected: true,
   visits: 3,
   lastVisitDays: 1,
   latestMessage: {
-    text: 'Priya ji, 11 din ho gaye! Sharma Tea Stall mein aapka intezaar hai. Aaj aaiye?',
-    englishGloss: 'Priya, it has been 11 days! Sharma Tea Stall is waiting for you. Come today?',
-    at: minutesAgo(60 * 24 * 2),
+    text: 'Priya ji, aaj shaam baarish hai. Garam chai taiyaar hai, aaiye!',
+    englishGloss: 'Priya, it is raining this evening. Hot chai is ready, come over!',
+    at: minutesAgo(60 * 3),
   },
-  whatsappUrl: 'https://wa.me/919876543210',
-  directionsUrl: 'https://www.google.com/maps/dir/?api=1&destination=19.1142,72.8692',
+  campaign: {
+    name: 'Evening Chai Break',
+    description: "Visit during the merchant's selected evening window and discover today's fresh batch.",
+    validity: 'Daily · 4:00 PM – 7:00 PM',
+    benefit: 'Eligible towards your 5-visit merchant milestone (Free chai on the 5th visit).',
+    eligibility: 'Applies to verified eligible Paytm transactions at the counter.',
+  },
+  collectible: {
+    badgeName: 'Sharma Tea Stall – Chai Explorer',
+    unlockedText: 'Sharma Tea Stall is part of your neighbourhood collection.',
+    lockedText: 'Discover this local favourite and add its badge to your collection.',
+  },
+  whatsappUrl: 'https://wa.me/919800000010',
+  directionsUrl: 'https://www.google.com/maps/dir/?api=1&destination=19.1144,72.8689',
   canStopMessages: true,
 }
 

@@ -6,22 +6,28 @@
 
 export interface ParsedUpiQr {
   pa: string        // UPI ID (masked for display; store full server-side)
-  pn: string        // Payee name, URL-decoded
+  pn: string        // Payee name, URL-decoded (may be empty if omitted in QR)
   maskedPa: string  // e.g. sh••@upi
+  qrType: string    // e.g. "UPI Payment QR"
+}
+
+export function isValidUpiId(upiId: string): boolean {
+  return /^[\w.\-]{2,}@[a-zA-Z0-9.\-]{2,}$/.test(upiId.trim())
 }
 
 export function parseUpiQr(raw: string): ParsedUpiQr | null {
   try {
-    if (!raw.startsWith('upi://pay')) return null
+    if (!raw.toLowerCase().startsWith('upi://pay')) return null
     // Replace upi:// with https:// so URL can parse it
-    const url = new URL(raw.replace('upi://', 'https://dummy.local/'))
-    const pa = url.searchParams.get('pa')
-    const pn = url.searchParams.get('pn')
-    if (!pa || !pn) return null
+    const url = new URL(raw.replace(/^upi:\/\//i, 'https://dummy.local/'))
+    const pa = url.searchParams.get('pa')?.trim()
+    const pnRaw = url.searchParams.get('pn')?.trim() ?? ''
+    if (!pa || !isValidUpiId(pa)) return null
     return {
       pa,
-      pn: decodeURIComponent(pn),
+      pn: pnRaw ? decodeURIComponent(pnRaw) : '',
       maskedPa: maskUpiId(pa),
+      qrType: 'UPI Payment QR',
     }
   } catch {
     return null

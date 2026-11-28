@@ -1,12 +1,10 @@
 'use client'
 import React, { useState } from 'react'
 import { useRouter } from 'next/navigation'
-import dynamic from 'next/dynamic'
-import { CameraScanner } from '@/src/components/CameraScanner'
+import { QrConnectStep } from '@/src/components/onboarding/QrConnectStep'
 import { PhirAanaLogo } from '@/src/components/PhirAanaLogo'
-import { PrimaryButton, SecondaryButton } from '@/src/components/Button'
+import { PrimaryButton } from '@/src/components/Button'
 import type { ParsedUpiQr } from '@/src/lib/qr'
-import { parseUpiQr } from '@/src/lib/qr'
 import { config } from '@/src/config'
 
 type Step = 'scan' | 'details' | 'ready'
@@ -24,9 +22,6 @@ export default function MerchantNewPage() {
   const router = useRouter()
   const [step, setStep] = useState<Step>('scan')
   const [scanned, setScanned] = useState<ParsedUpiQr | null>(null)
-  const [useManual, setUseManual] = useState(false)
-  const [manualPa, setManualPa] = useState('')
-  const [manualPn, setManualPn] = useState('')
 
   const [form, setForm] = useState<ShopForm>({
     name: '',
@@ -42,42 +37,6 @@ export default function MerchantNewPage() {
     setScanned(result)
     setForm(f => ({ ...f, name: result.pn }))
     setStep('details')
-  }
-
-  const handleUpload = () => {
-    // Create a file input and read the image
-    const input = document.createElement('input')
-    input.type = 'file'
-    input.accept = 'image/*'
-    input.onchange = async (e) => {
-      const file = (e.target as HTMLInputElement).files?.[0]
-      if (!file) return
-      const img = new Image()
-      const url = URL.createObjectURL(file)
-      img.onload = async () => {
-        const canvas = document.createElement('canvas')
-        canvas.width = img.width
-        canvas.height = img.height
-        const ctx = canvas.getContext('2d')
-        if (!ctx) return
-        ctx.drawImage(img, 0, 0)
-        const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height)
-        const jsQR = (await import('jsqr')).default
-        const code = jsQR(imageData.data, imageData.width, imageData.height)
-        URL.revokeObjectURL(url)
-        if (code) {
-          const parsed = parseUpiQr(code.data)
-          if (parsed) {
-            handleScanned(parsed)
-            return
-          }
-        }
-        // If QR not found, go to manual
-        setUseManual(true)
-      }
-      img.src = url
-    }
-    input.click()
   }
 
   const handleCreate = async () => {
@@ -217,84 +176,7 @@ export default function MerchantNewPage() {
   }
 
   // Step: scan
-  return (
-    <main className="min-h-screen bg-paper flex flex-col max-w-[480px] mx-auto">
-      <div className="flex flex-col px-4 pt-6 pb-6 gap-5 flex-1 justify-between">
-        {/* Header */}
-        <div>
-          <PhirAanaLogo size="xs" />
-          <h1 className="text-ink font-bold text-[28px] leading-[36px] tracking-tight mt-2">
-            Scan your Paytm QR
-          </h1>
-          <p className="text-muted text-sm leading-snug mt-1">
-            Hold your shop&apos;s payment QR inside the frame. We only read your shop name and UPI ID.
-          </p>
-        </div>
-
-        {/* Camera or manual */}
-        {useManual ? (
-          <div className="flex flex-col gap-3">
-            <div className="bg-card border-2 border-warmBorder rounded-card px-4 py-3">
-              <label className="text-muted text-xs font-medium block mb-1">UPI ID (e.g. yourname@paytm)</label>
-              <input
-                value={manualPa}
-                onChange={e => setManualPa(e.target.value)}
-                placeholder="shop@paytm"
-                className="w-full bg-transparent border-0 text-ink text-base font-medium focus:outline-none"
-              />
-            </div>
-            <div className="bg-card border-2 border-warmBorder rounded-card px-4 py-3">
-              <label className="text-muted text-xs font-medium block mb-1">Shop name</label>
-              <input
-                value={manualPn}
-                onChange={e => setManualPn(e.target.value)}
-                placeholder="Sharma Tea Stall"
-                className="w-full bg-transparent border-0 text-ink text-base font-medium focus:outline-none"
-              />
-            </div>
-            <PrimaryButton
-              onClick={() => {
-                if (manualPa && manualPn) {
-                  setScanned({ pa: manualPa, pn: manualPn, maskedPa: manualPa.replace(/(.{2}).*(@)/, '$1••••$2') })
-                  setForm(f => ({ ...f, name: manualPn }))
-                  setStep('details')
-                }
-              }}
-              disabled={!manualPa || !manualPn}
-            >
-              Continue
-            </PrimaryButton>
-            <button onClick={() => setUseManual(false)} className="text-muted text-sm underline text-center">
-              Try camera scan instead
-            </button>
-          </div>
-        ) : (
-          <CameraScanner
-            onScanned={handleScanned}
-            onUpload={handleUpload}
-            onManual={() => setUseManual(true)}
-          />
-        )}
-
-        {/* Fallback buttons */}
-        {!useManual && (
-          <div className="flex flex-col items-center gap-3 mt-auto">
-            <button
-              onClick={handleUpload}
-              className="w-full h-14 bg-card text-ink font-bold text-base rounded-btn border-2 border-ink flex items-center justify-center"
-              style={{ boxShadow: '4px 4px 0px #121c2d' }}
-            >
-              Upload a photo of the QR
-            </button>
-            <button onClick={() => setUseManual(true)} className="text-muted text-sm underline">
-              Type details instead
-            </button>
-            <p className="text-muted text-xs text-center">Concept screen with sample data</p>
-          </div>
-        )}
-      </div>
-    </main>
-  )
+  return <QrConnectStep onConfirm={handleScanned} />
 }
 
 function ReadyStep({ shopName, onDashboard }: { shopName: string; onDashboard: () => void }) {
