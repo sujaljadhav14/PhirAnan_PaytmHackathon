@@ -3,6 +3,8 @@ import React, { useEffect, useRef, useState } from 'react'
 import 'maplibre-gl/dist/maplibre-gl.css'
 import type { LanePin } from '@/src/lib/types'
 
+const MAP_LOAD_TIMEOUT_MS = 8000
+
 interface LaneMapProps {
   pins: LanePin[]
   center: { lat: number; lon: number }
@@ -100,7 +102,7 @@ function IllustratedFallback({ pins, onPinClick }: { pins: LanePin[]; onPinClick
 
 export function LaneMap({ pins, center, onPinClick }: LaneMapProps) {
   const mapRef = useRef<HTMLDivElement>(null)
-  const [mapLoaded, setMapLoaded] = useState(false)
+  const loadedRef = useRef(false)
   const [mapError, setMapError] = useState(false)
   const mapInstanceRef = useRef<unknown>(null)
 
@@ -120,13 +122,13 @@ export function LaneMap({ pins, center, onPinClick }: LaneMapProps) {
           zoom: 15,
           pitch: 50,
           bearing: -15,
-          attributionControl: { compact: true },
+          attributionControl: { compact: false }, // CARTO/OSM attribution stays visible (CLAUDE.md rule 9)
         })
 
         const m = map as InstanceType<typeof maplibre.Map>
 
         m.on('load', () => {
-          setMapLoaded(true)
+          loadedRef.current = true
 
           // Add pins as HTML markers
           pins.forEach((pin) => {
@@ -185,7 +187,14 @@ export function LaneMap({ pins, center, onPinClick }: LaneMapProps) {
 
     initMap()
 
+    // If the tiles have not loaded after a few seconds (slow network, no WebGL),
+    // show the illustrated map instead of a blank box.
+    const fallbackTimer = setTimeout(() => {
+      if (!loadedRef.current) setMapError(true)
+    }, MAP_LOAD_TIMEOUT_MS)
+
     return () => {
+      clearTimeout(fallbackTimer)
       if (mapInstanceRef.current) {
         try {
           (mapInstanceRef.current as { remove: () => void }).remove()
