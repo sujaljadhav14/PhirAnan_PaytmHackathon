@@ -1,74 +1,67 @@
 import Link from 'next/link'
-import { LandingNav } from '@/src/components/landing/LandingNav'
-import { HeroMapVisual } from '@/src/components/landing/HeroMapVisual'
-import { TwoJourneysSection } from '@/src/components/landing/TwoJourneysSection'
-import { HowItWorksSection } from '@/src/components/landing/HowItWorksSection'
-import { LocalQuestSection } from '@/src/components/landing/LocalQuestSection'
-import { MerchantsSection } from '@/src/components/landing/MerchantsSection'
-import { FinalCtaFooter } from '@/src/components/landing/FinalCtaFooter'
+import { QrCode, Store, ArrowRight } from 'lucide-react'
+import { PhirAanaLogo } from '@/src/components/PhirAanaLogo'
 
+// Small landing (docs/UI_SPEC.md §4): two doors, nothing else.
+// No numbers, no claims: this page shows no data at all.
 export default function Home() {
   return (
-    <div className="min-h-screen bg-alex-surface text-alex-ink font-inter overflow-x-hidden">
-      <LandingNav />
+    <main className="min-h-screen bg-paper flex flex-col max-w-[480px] mx-auto px-6 pt-8 pb-6">
+      <PhirAanaLogo size="sm" />
 
-      <main>
-        {/* SECTION 1: HERO / FIRST SCREEN */}
-        <section className="bg-alex-surface pt-12 pb-20 md:pt-20 md:pb-28">
-          <div className="max-w-[1180px] mx-auto px-6 md:px-10 grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-10 items-center">
-            {/* Editorial Copy Column */}
-            <div className="lg:col-span-6">
-              <span className="font-publicSans text-xs font-bold tracking-[0.24em] uppercase text-alex-gold block mb-5">
-                PHIR AANA
-              </span>
-              <h1 className="font-serif text-[44px] leading-[50px] sm:text-[56px] sm:leading-[62px] lg:text-[64px] lg:leading-[70px] font-semibold text-alex-ink tracking-tight mb-4">
-                Come again.
-              </h1>
-              <p className="font-serif text-xl sm:text-2xl leading-snug text-alex-ink/90 mb-4">
-                Your neighbourhood has more to discover.
-              </p>
-              <p className="font-inter text-base sm:text-lg leading-relaxed text-alex-muted max-w-lg mb-8">
-                Discover local shops, collect experiences and make every neighbourhood visit count.
-              </p>
+      <div className="mt-10">
+        <h1 className="text-ink font-bold text-headline-lg-mobile tracking-tight">Come again.</h1>
+        <p className="text-muted text-body-lg mt-2">
+          Collect a stamp after you pay at a small shop. The shop remembers you and invites you back.
+        </p>
+      </div>
 
-              <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3.5">
-                <Link
-                  href="/lane"
-                  className="px-7 py-4 rounded-lg font-inter text-sm font-semibold text-alex-ink bg-gradient-to-br from-alex-primary to-alex-primary-container hover:opacity-95 transition-opacity min-h-[48px] flex items-center justify-center"
-                >
-                  Explore your neighbourhood
-                </Link>
-                <Link
-                  href="/merchant/new"
-                  className="px-7 py-4 rounded-lg font-inter text-sm font-semibold text-alex-ink bg-alex-surface-high hover:bg-alex-surface-dim transition-colors min-h-[48px] flex items-center justify-center"
-                >
-                  I&apos;m a shop owner
-                </Link>
-              </div>
-            </div>
-
-            {/* Product-Inspired Visual Column */}
-            <div className="lg:col-span-6">
-              <HeroMapVisual />
+      <div className="flex flex-col gap-4 mt-8">
+        {/* Customer door */}
+        <div className="bg-card border-2 border-warmBorder rounded-card p-5 shadow-card">
+          <div className="flex items-center gap-3">
+            <span className="w-12 h-12 rounded-full bg-amber border-2 border-ink flex items-center justify-center shrink-0">
+              <QrCode className="w-6 h-6 text-ink" aria-hidden="true" />
+            </span>
+            <div>
+              <h2 className="text-ink font-bold text-title-md">I&apos;m a customer</h2>
+              <p className="text-muted text-body-md">Scan the Phir Aana QR at a shop after you pay.</p>
             </div>
           </div>
-        </section>
+          <Link
+            href="/lane"
+            className="mt-4 min-h-[48px] w-full rounded-btn border-2 border-ink bg-card text-ink font-bold flex items-center justify-center gap-2"
+          >
+            See my lane map <ArrowRight className="w-4 h-4" aria-hidden="true" />
+          </Link>
+        </div>
 
-        {/* SECTION 2: TWO DISTINCT JOURNEYS */}
-        <TwoJourneysSection />
+        {/* Merchant door */}
+        <div className="bg-card border-2 border-warmBorder rounded-card p-5 shadow-card">
+          <div className="flex items-center gap-3">
+            <span className="w-12 h-12 rounded-full bg-teal flex items-center justify-center shrink-0">
+              <Store className="w-6 h-6 text-card" aria-hidden="true" />
+            </span>
+            <div>
+              <h2 className="text-ink font-bold text-title-md">I own a shop</h2>
+              <p className="text-muted text-body-md">Scan your Paytm QR to set up your shop.</p>
+            </div>
+          </div>
+          <Link
+            href="/merchant/new"
+            className="mt-4 h-14 w-full rounded-btn bg-ink text-card font-bold flex items-center justify-center shadow-btn"
+          >
+            Set up my shop
+          </Link>
+          <Link href="/merchant" className="mt-3 min-h-[48px] w-full text-muted text-sm underline flex items-center justify-center">
+            Open my dashboard
+          </Link>
+        </div>
+      </div>
 
-        {/* SECTION 3: HOW PHIR AANA WORKS */}
-        <HowItWorksSection />
-
-        {/* SECTION 4: THE LOCAL QUEST CONCEPT */}
-        <LocalQuestSection />
-
-        {/* SECTION 5: FOR LOCAL MERCHANTS */}
-        <MerchantsSection />
-
-        {/* SECTION 6: FINAL CTA & FOOTER */}
-        <FinalCtaFooter />
-      </main>
-    </div>
+      <footer className="mt-auto pt-10 text-center">
+        <p className="text-muted text-xs">Concept prototype, not affiliated with Paytm.</p>
+      </footer>
+    </main>
   )
 }
