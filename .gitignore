@@ -12,3 +12,4 @@ coverage/
 
 # local-only notes (sample dashboard links with tokens)
 *.local.txt
+.next-prod/

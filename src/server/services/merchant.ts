@@ -1,7 +1,7 @@
 import 'server-only'
 import { and, asc, count, desc, eq, gt, gte, isNotNull, isNull, lte, sql } from 'drizzle-orm'
 import { config } from '@/src/config'
-import type { OnboardBody } from '@/src/lib/contract'
+import type { OnboardBody, UpdateShopBody } from '@/src/lib/contract'
 import type { Db } from '../db/client'
 import { agentRuns, customers, consents, lanes, nudges, rewards, shops, specials, visits } from '../db/schema'
 import { ApiError } from '../http'
@@ -92,6 +92,27 @@ export async function onboard(db: Db, body: OnboardBody, baseUrl: string) {
     merchant_token: merchantToken,
     join_url: `${baseUrl}/j/${shop.code}`,
   }
+}
+
+/** PATCH /api/merchant/me — the merchant edits their own shop (name, category, reward, WhatsApp, lane). */
+export async function updateShop(db: Db, shop: ShopRow, body: UpdateShopBody) {
+  const set: Partial<typeof shops.$inferInsert> = {}
+  if (body.name !== undefined) set.name = body.name
+  if (body.category !== undefined) set.category = body.category
+  if (body.reward_text !== undefined) set.rewardText = body.reward_text
+  if (body.reward_after !== undefined) set.rewardAfter = body.reward_after
+  if (body.lane_opt_in !== undefined) set.laneOptIn = body.lane_opt_in
+  if (body.whatsapp_phone !== undefined) {
+    if (body.whatsapp_phone.trim() === '') set.whatsappPhone = null
+    else {
+      const phone = normaliseIndianMobile(body.whatsapp_phone)
+      if (!phone) throw new ApiError(400, 'invalid_phone', 'Enter a valid 10-digit WhatsApp number, or leave it empty.')
+      set.whatsappPhone = phone
+    }
+  }
+  if (Object.keys(set).length === 0) return merchantShop(db, shop)
+  const [updated] = await db.update(shops).set(set).where(eq(shops.id, shop.id)).returning()
+  return merchantShop(db, updated)
 }
 
 /** GET /api/merchant/dashboard */

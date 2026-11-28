@@ -39,6 +39,19 @@ export const onboardBody = z.object({
 })
 export type OnboardBody = z.infer<typeof onboardBody>
 
+/** PATCH /api/merchant/me — edit shop details after setup (location is not editable here). */
+export const updateShopBody = z
+  .object({
+    name: z.string().trim().min(1).max(60),
+    category,
+    reward_text: z.string().trim().min(1).max(80),
+    reward_after: z.number().int().min(config.stamps.rewardAfterMin).max(config.stamps.rewardAfterMax),
+    whatsapp_phone: z.string().max(20), // empty string removes the number
+    lane_opt_in: z.boolean(),
+  })
+  .partial()
+export type UpdateShopBody = z.infer<typeof updateShopBody>
+
 export const specialBody = z.object({ text: z.string().trim().min(1).max(140) })
 
 export const rewardGivenBody = z.object({ customer_ref: z.string().min(8).max(64) })

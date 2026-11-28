@@ -12,6 +12,7 @@ import { api, ApiClientError, tokens, type ApiShop, type JoinResponse } from '@/
 import { maskPhone } from '@/src/lib/wa'
 import { ordinal } from '@/src/lib/format'
 import { useOnline } from '@/src/lib/useOnline'
+import { quietLocation } from '@/src/lib/geo'
 
 type PageState = 'loading' | 'join' | 'returning' | 'stamped' | 'not_found' | 'error'
 
@@ -76,6 +77,8 @@ export default function JoinPage() {
     try {
       // A neighbour's link carries ?from=<their code>; the server records it only on a first visit.
       const from = new URLSearchParams(window.location.search).get('from') ?? undefined
+      // Generous location check: only if already allowed; the server records geo_ok and never blocks.
+      const here = await quietLocation()
       const result = await api.join({
         shop_code: code,
         phone: withPhone ? phone : undefined,
@@ -83,6 +86,8 @@ export default function JoinPage() {
         language,
         consent,
         from,
+        lat: here?.lat,
+        lon: here?.lon,
       })
       tokens.setCustomer(result.customer_token, result.customer.name)
       setJoinResult(result)

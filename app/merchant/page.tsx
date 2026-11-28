@@ -148,7 +148,13 @@ export default function MerchantDashboardPage() {
                 <div className="flex items-center justify-between mt-1 mb-5">
                   <div className="flex flex-col">
                     <h1 className="text-[26px] lg:text-[32px] leading-[32px] lg:leading-[38px] font-bold text-ink tracking-tight">{dash.shop.name}</h1>
-                    <span className="text-sm font-medium text-muted mt-0.5">{today}</span>
+                    <span className="text-sm font-medium text-muted mt-0.5">
+                      {today}
+                      {' · '}
+                      <Link href="/merchant/settings" className="underline text-teal">
+                        My shop
+                      </Link>
+                    </span>
                   </div>
                   <Link href="/merchant/qr" className="w-12 h-12 rounded-full bg-teal/10 flex items-center justify-center text-teal" aria-label="Show my QR">
                     <Store className="w-5 h-5" />

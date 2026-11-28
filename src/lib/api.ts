@@ -197,6 +197,11 @@ export const tokens = {
 
 type Auth = 'customer' | 'merchant' | 'none'
 
+function devAgentMode(): 'loop' | 'single' | 'rules' | undefined {
+  const m = storage()?.getItem('pa_agent_mode')
+  return m === 'loop' || m === 'single' || m === 'rules' ? m : undefined
+}
+
 // Never let a screen spin forever: slow networks get a clear "try again" instead.
 const REQUEST_TIMEOUT_MS = 20_000
 const AGENT_TIMEOUT_MS = 75_000 // the agent route may run an LLM loop (maxDuration 60 s)
@@ -255,6 +260,8 @@ export const api = {
 
   onboard: (body: OnboardRequest) => request<OnboardResponse>('POST', '/merchant/onboard', { body }),
   me: () => request<MerchantShop>('GET', '/merchant/me', { auth: 'merchant' }),
+  updateShop: (body: Partial<{ name: string; category: string; reward_text: string; reward_after: number; whatsapp_phone: string; lane_opt_in: boolean }>) =>
+    request<MerchantShop>('PATCH', '/merchant/me', { body, auth: 'merchant' }),
   dashboard: () => request<DashboardResponse>('GET', '/merchant/dashboard', { auth: 'merchant' }),
   feed: (since?: string) =>
     request<FeedResponse>('GET', `/merchant/feed${since ? `?since=${encodeURIComponent(since)}` : ''}`, { auth: 'merchant' }),
@@ -263,7 +270,8 @@ export const api = {
   rewardGiven: (customerRef: string) =>
     request<{ ok: true }>('POST', '/merchant/rewards/given', { body: { customer_ref: customerRef }, auth: 'merchant' }),
   scoreboard: () => request<ScoreboardResponse>('GET', '/merchant/scoreboard', { auth: 'merchant' }),
-  agentRun: (mode?: 'loop' | 'single' | 'rules') => request<AgentRunResponse>('POST', '/merchant/agent/run', { body: mode ? { mode } : {}, auth: 'merchant', timeoutMs: AGENT_TIMEOUT_MS }),
+  /** Mode: explicit, else the one picked on /dev for this browser, else the server's AGENT_MODE. */
+  agentRun: (mode?: 'loop' | 'single' | 'rules') => request<AgentRunResponse>('POST', '/merchant/agent/run', { body: (mode ?? devAgentMode()) ? { mode: mode ?? devAgentMode() } : {}, auth: 'merchant', timeoutMs: AGENT_TIMEOUT_MS }),
   latestRun: () => request<AgentRunResponse>('GET', '/merchant/agent/runs/latest', { auth: 'merchant' }),
   openNudge: (id: number) => request<{ whatsapp_url: string; status: 'opened' }>('POST', `/merchant/nudges/${id}/open`, { auth: 'merchant' }),
   dismissNudge: (id: number) => request<{ status: 'dismissed' }>('POST', `/merchant/nudges/${id}/dismiss`, { auth: 'merchant' }),
