@@ -60,7 +60,7 @@ export default function MerchantDashboardPage() {
   const handleSend = (id: number) => {
     const p = proposals.find((item) => item.id === id)
     if (!p) return
-    const url = buildWaUrl('919800000010', p.messageText)
+    const url = buildWaUrl(null, p.messageText) // mock: no number; the API builds the real link in Phase 3
     window.open(url, '_blank', 'noopener,noreferrer')
     setToast(`Opened WhatsApp for ${p.customerLabel}`)
   }

@@ -1,25 +1,24 @@
 // WhatsApp URL builder — src/lib/wa.ts
-// Builds wa.me links with pre-filled messages.
-// Never exposes full phone numbers in URLs to the UI layer.
+// Builds wa.me links with pre-filled messages. The app never sends anything:
+// the merchant or customer taps the link and WhatsApp opens with the text ready.
 
 /**
- * Build a wa.me URL for the given phone number and message.
- * @param phone E.164 digits without + (e.g. "919876543210")
- * @param message The pre-filled message text
+ * Build a wa.me URL. With a phone (E.164 digits, no +) the chat opens with that
+ * number; with null, WhatsApp asks the user to pick a chat. Mock screens always
+ * pass null so a tap can never open a chat with a real stranger.
  */
-export function buildWaUrl(phone: string, message: string): string {
+export function buildWaUrl(phone: string | null, message: string): string {
   const encoded = encodeURIComponent(message)
-  return `https://wa.me/${phone}?text=${encoded}`
+  return phone ? `https://wa.me/${phone}?text=${encoded}` : `https://wa.me/?text=${encoded}`
 }
 
 /**
  * Mask a phone number for display.
- * Input: "919876543210" or "+919876543210" or "9876543210"
+ * Input: 12 digits with country code, "+" prefixed, or 10 digits.
  * Output: "+91 98•••• ••210"
  */
 export function maskPhone(phone: string): string {
-  // Strip leading + or country code
-  const digits = phone.replace(/^\+/, '').replace(/^91/, '')
+  const digits = phone.replace(/^\+/, '').replace(/^91(?=\d{10}$)/, '')
   if (digits.length !== 10) return '+91 ••••• •••••'
   return `+91 ${digits.slice(0, 2)}•••• ••${digits.slice(-3)}`
 }

@@ -238,35 +238,53 @@ export const MOCK_CUSTOMERS: CustomerRow[] = [
   { customerRef: 'ref-005', customerLabel: 'M•••• (70•••• ••771)', visits: 1, lastVisitDays: 3, consentActive: false, rewardDue: false },
 ]
 
-export const MOCK_SHOP_CARD: ShopCard = {
-  shop: MOCK_SHOP,
-  categoryLabel: 'Local Tea & Snacks',
-  distanceM: 120,
-  lat: 19.1144,
-  lon: 72.8689,
-  collected: true,
-  visits: 3,
-  lastVisitDays: 1,
-  latestMessage: {
-    text: 'Priya ji, aaj shaam baarish hai. Garam chai taiyaar hai, aaiye!',
-    englishGloss: 'Priya, it is raining this evening. Hot chai is ready, come over!',
-    at: minutesAgo(60 * 3),
+// Shop cards (customer view), keyed by shop code. Coordinates match MOCK_PASSPORT.
+function directions(lat: number, lon: number): string {
+  return `https://www.google.com/maps/dir/?api=1&destination=${lat},${lon}`
+}
+
+export const MOCK_SHOP_CARDS: Record<string, ShopCard> = {
+  SHARMA: {
+    shop: MOCK_SHOP,
+    distanceM: 120,
+    lat: 19.1142,
+    lon: 72.8692,
+    visits: 3,
+    lastVisitDays: 1,
+    latestMessage: {
+      text: 'Priya ji, aaj shaam baarish hai. Garam chai taiyaar hai, aaiye!',
+      englishGloss: 'Priya, it is raining this evening. Hot chai is ready, come over!',
+      at: '2026-11-28T09:30:00.000Z',
+    },
+    directionsUrl: directions(19.1142, 72.8692),
+    canStopMessages: true,
   },
-  campaign: {
-    name: 'Evening Chai Break',
-    description: "Visit during the merchant's selected evening window and discover today's fresh batch.",
-    validity: 'Daily · 4:00 PM – 7:00 PM',
-    benefit: 'Eligible towards your 5-visit merchant milestone (Free chai on the 5th visit).',
-    eligibility: 'Applies to verified eligible Paytm transactions at the counter.',
+  MEENA1: {
+    shop: MOCK_SHOP_2,
+    distanceM: 150,
+    lat: 19.1131,
+    lon: 72.8699,
+    visits: 1,
+    lastVisitDays: 5,
+    latestMessage: {
+      text: 'Hi Priya! Today at Meena Bakery: warm jeera biscuits at 5 PM. See you soon?',
+      englishGloss: 'Hi Priya! Today at Meena Bakery: warm jeera biscuits at 5 PM. See you soon?',
+      at: '2026-11-27T11:00:00.000Z',
+    },
+    directionsUrl: directions(19.1131, 72.8699),
+    canStopMessages: true,
   },
-  collectible: {
-    badgeName: 'Sharma Tea Stall – Chai Explorer',
-    unlockedText: 'Sharma Tea Stall is part of your neighbourhood collection.',
-    lockedText: 'Discover this local favourite and add its badge to your collection.',
+  RAVI01: {
+    shop: MOCK_SHOP_3,
+    distanceM: 185,
+    lat: 19.1138,
+    lon: 72.8705,
+    visits: 2,
+    lastVisitDays: 11,
+    latestMessage: null,
+    directionsUrl: directions(19.1138, 72.8705),
+    canStopMessages: false,
   },
-  whatsappUrl: 'https://wa.me/919800000010',
-  directionsUrl: 'https://www.google.com/maps/dir/?api=1&destination=19.1144,72.8689',
-  canStopMessages: true,
 }
 
 // Live feed updates (added every few seconds in the dashboard)

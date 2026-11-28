@@ -182,31 +182,14 @@ export interface CustomerRow {
 }
 
 // --- Shop card (customer view) ---
-export interface ShopCampaign {
-  name: string
-  description: string
-  validity: string
-  benefit: string
-  eligibility: string
-}
-
 export interface ShopCard {
   shop: ShopPublic
-  categoryLabel: string
   distanceM: number
   lat: number
   lon: number
-  collected: boolean
   visits: number
   lastVisitDays: number
   latestMessage: { text: string; englishGloss: string; at: string } | null
-  campaign: ShopCampaign | null
-  collectible: {
-    badgeName: string
-    unlockedText: string
-    lockedText: string
-  }
-  whatsappUrl: string | null
-  directionsUrl: string | null
+  directionsUrl: string
   canStopMessages: boolean
 }

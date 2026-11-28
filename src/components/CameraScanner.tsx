@@ -4,11 +4,9 @@ import { parseUpiQr, type ParsedUpiQr } from '@/src/lib/qr'
 
 interface CameraScannerProps {
   onScanned: (result: ParsedUpiQr) => void
-  onUpload: () => void
-  onManual: () => void
 }
 
-export function CameraScanner({ onScanned, onUpload, onManual }: CameraScannerProps) {
+export function CameraScanner({ onScanned }: CameraScannerProps) {
   const videoRef = useRef<HTMLVideoElement>(null)
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const [denied, setDenied] = useState(false)
@@ -93,19 +91,9 @@ export function CameraScanner({ onScanned, onUpload, onManual }: CameraScannerPr
           </svg>
         </div>
         <h3 className="font-bold text-ink text-base mb-1">Camera access needed</h3>
-        <p className="text-muted text-sm mb-4">To scan your QR code, allow camera access in your browser settings, then reload this page.</p>
-        <button
-          onClick={onUpload}
-          className="w-full h-12 bg-card border-2 border-ink text-ink font-bold text-sm rounded-btn mb-2"
-        >
-          Upload a photo of the QR
-        </button>
-        <button
-          onClick={onManual}
-          className="text-sm text-muted underline"
-        >
-          Type details instead
-        </button>
+        <p className="text-muted text-sm">
+          Allow camera access in your browser settings and reload this page, or use one of the options below.
+        </p>
       </div>
     )
   }
