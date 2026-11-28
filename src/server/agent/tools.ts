@@ -1,5 +1,5 @@
 import 'server-only'
-import { and, desc, eq, gte, inArray, isNull, ne, sql } from 'drizzle-orm'
+import { and, desc, eq, gt, gte, inArray, isNull, lte, ne } from 'drizzle-orm'
 import { config } from '@/src/config'
 import type { Db } from '../db/client'
 import { consents, customers, lanes, nudges, shops, specials, visits } from '../db/schema'
@@ -140,8 +140,12 @@ export async function slowHours(db: Db, shop: ShopRow, now: Date): Promise<SlowH
   if (rows.length < config.agent.minVisitsForSlowWindow) {
     return { ...base, slowest_window: null, slow_from_hour: null, slow_to_hour: null, note: 'too few visits to call a slow window' }
   }
-  const lo = Math.min(...hours)
-  const hi = Math.max(...hours)
+  // Opening hours = the middle 90% of stamp hours, so a stray late-night stamp does not
+  // make the empty night hours look like the "quietest" time.
+  const sorted = [...hours].sort((a, b) => a - b)
+  const trim = Math.floor(sorted.length * config.agent.openHoursTrim)
+  const lo = sorted[trim]
+  const hi = sorted[sorted.length - 1 - trim]
   const w = config.agent.slowWindowHours
   let best: { start: number; sum: number } | null = null
   for (let s = lo; s + w - 1 <= hi; s++) {
@@ -232,8 +236,8 @@ export async function recentNudges(db: Db, shop: ShopRow, now: Date) {
           and(
             eq(visits.shopId, shop.id),
             eq(visits.customerId, r.customerId),
-            sql`${visits.visitedAt} > ${r.decidedAt}`,
-            sql`${visits.visitedAt} <= ${new Date(r.decidedAt.getTime() + windowMs)}`
+            gt(visits.visitedAt, r.decidedAt),
+            lte(visits.visitedAt, new Date(r.decidedAt.getTime() + windowMs))
           )
         )
         .limit(1)

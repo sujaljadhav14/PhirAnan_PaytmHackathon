@@ -39,6 +39,7 @@ export const config = {
     candidateLimit: 15,
     poorFitCategories: ['kirana'], // show onboarding hint: daily-need shops benefit less
     minVisitsForSlowWindow: 20, // below this many visits in 28 days, do not call a window "slow"
+    openHoursTrim: 0.05, // share of earliest and latest stamps ignored when finding opening hours
     historyDays: 28, // visits-by-hour window for get_slow_hours
     recentNudgeDays: 14, // recent_nudges() look-back
     llmTemperature: 0.2,

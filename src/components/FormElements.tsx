@@ -52,6 +52,7 @@ export function ConsentCheckbox({ shopName, checked, onChange }: ConsentCheckbox
       onClick={() => onChange(!checked)}
       role="checkbox"
       aria-checked={checked}
+      aria-label={`Send me offers and updates on WhatsApp from ${shopName} only. I can stop any time.`}
       tabIndex={0}
       onKeyDown={e => { if (e.key === ' ' || e.key === 'Enter') onChange(!checked) }}
     >

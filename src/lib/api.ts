@@ -197,7 +197,11 @@ export const tokens = {
 
 type Auth = 'customer' | 'merchant' | 'none'
 
-async function request<T>(method: string, path: string, opts: { body?: unknown; auth?: Auth } = {}): Promise<T> {
+// Never let a screen spin forever: slow networks get a clear "try again" instead.
+const REQUEST_TIMEOUT_MS = 20_000
+const AGENT_TIMEOUT_MS = 75_000 // the agent route may run an LLM loop (maxDuration 60 s)
+
+async function request<T>(method: string, path: string, opts: { body?: unknown; auth?: Auth; timeoutMs?: number } = {}): Promise<T> {
   const headers: Record<string, string> = {}
   if (opts.body !== undefined) headers['content-type'] = 'application/json'
   if (opts.auth === 'customer') {
@@ -215,8 +219,12 @@ async function request<T>(method: string, path: string, opts: { body?: unknown; 
       headers,
       body: opts.body === undefined ? undefined : JSON.stringify(opts.body),
       cache: 'no-store',
+      signal: AbortSignal.timeout(opts.timeoutMs ?? REQUEST_TIMEOUT_MS),
     })
-  } catch {
+  } catch (e) {
+    if (e instanceof DOMException && (e.name === 'TimeoutError' || e.name === 'AbortError')) {
+      throw new ApiClientError(0, 'timeout', 'This is taking too long. Check your connection and try again.')
+    }
     throw new ApiClientError(0, 'network', 'No connection. Check your internet and try again.')
   }
   const data = await res.json().catch(() => null)
@@ -228,7 +236,7 @@ async function request<T>(method: string, path: string, opts: { body?: unknown; 
 }
 
 export const api = {
-  shop: (code: string) => request<ApiShop>('GET', `/shops/${encodeURIComponent(code)}`),
+  shop: (code: string) => request<ApiShop & { customer_consent: boolean | null }>('GET', `/shops/${encodeURIComponent(code)}`, { auth: 'customer' }),
   join: (body: {
     shop_code: string
     phone?: string
@@ -255,7 +263,7 @@ export const api = {
   rewardGiven: (customerRef: string) =>
     request<{ ok: true }>('POST', '/merchant/rewards/given', { body: { customer_ref: customerRef }, auth: 'merchant' }),
   scoreboard: () => request<ScoreboardResponse>('GET', '/merchant/scoreboard', { auth: 'merchant' }),
-  agentRun: (mode?: 'loop' | 'single' | 'rules') => request<AgentRunResponse>('POST', '/merchant/agent/run', { body: mode ? { mode } : {}, auth: 'merchant' }),
+  agentRun: (mode?: 'loop' | 'single' | 'rules') => request<AgentRunResponse>('POST', '/merchant/agent/run', { body: mode ? { mode } : {}, auth: 'merchant', timeoutMs: AGENT_TIMEOUT_MS }),
   latestRun: () => request<AgentRunResponse>('GET', '/merchant/agent/runs/latest', { auth: 'merchant' }),
   openNudge: (id: number) => request<{ whatsapp_url: string; status: 'opened' }>('POST', `/merchant/nudges/${id}/open`, { auth: 'merchant' }),
   dismissNudge: (id: number) => request<{ status: 'dismissed' }>('POST', `/merchant/nudges/${id}/dismiss`, { auth: 'merchant' }),

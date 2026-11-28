@@ -8,6 +8,7 @@ import { JoinQr } from '@/src/components/JoinQr'
 import { MerchantStart } from '@/src/components/MerchantStart'
 import { ErrorState, LoadingSkeleton } from '@/src/components/States'
 import { api, ApiClientError, tokens, type DashboardResponse, type FeedItemDto } from '@/src/lib/api'
+import { ordinal } from '@/src/lib/format'
 
 const FEED_POLL_MS = 3000
 const PROJECTOR_ROWS = 4
@@ -112,7 +113,7 @@ export default function MerchantQrPage() {
           <h1 className="text-ink font-bold text-2xl mb-1">{shop.name}</h1>
           <p className="text-ink font-bold text-base mb-2">Scan after you pay to collect a stamp</p>
           <p className="text-muted text-sm">
-            Your {shop.reward_after}th stamp: {shop.reward_text}
+            Your {ordinal(shop.reward_after)} stamp: {shop.reward_text}
           </p>
           <p className="text-muted text-xs mt-3 font-mono break-all">{joinUrl}</p>
         </div>

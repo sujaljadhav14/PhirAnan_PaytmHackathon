@@ -10,6 +10,7 @@ import { PhirAanaLogo } from '@/src/components/PhirAanaLogo'
 import { LoadingSkeleton, ErrorState } from '@/src/components/States'
 import { api, ApiClientError, tokens, type ApiShop, type JoinResponse } from '@/src/lib/api'
 import { maskPhone } from '@/src/lib/wa'
+import { ordinal } from '@/src/lib/format'
 import { useOnline } from '@/src/lib/useOnline'
 
 type PageState = 'loading' | 'join' | 'returning' | 'stamped' | 'not_found' | 'error'
@@ -30,6 +31,7 @@ export default function JoinPage() {
   const [pageState, setPageState] = useState<PageState>('loading')
   const [shop, setShop] = useState<ApiShop | null>(null)
   const [returningName, setReturningName] = useState<string | null>(null)
+  const [alreadyConsented, setAlreadyConsented] = useState<boolean | null>(null)
   const [phone, setPhone] = useState('')
   const [name, setName] = useState('')
   const [language, setLanguage] = useState('en')
@@ -44,6 +46,7 @@ export default function JoinPage() {
     try {
       const s = await api.shop(code)
       setShop(s)
+      setAlreadyConsented(s.customer_consent)
       if (tokens.customer()) {
         setReturningName(tokens.customerName())
         setPageState('returning')
@@ -78,7 +81,7 @@ export default function JoinPage() {
         phone: withPhone ? phone : undefined,
         name: withPhone ? name.trim() || undefined : undefined,
         language,
-        consent: withPhone ? consent : false,
+        consent,
         from,
       })
       tokens.setCustomer(result.customer_token, result.customer.name)
@@ -206,6 +209,9 @@ export default function JoinPage() {
               </p>
             </>
           )}
+          {pageState === 'returning' && alreadyConsented === false && (
+            <ConsentCheckbox shopName={shop.name} checked={consent} onChange={setConsent} />
+          )}
           {formError && (
             <p className="text-danger text-sm text-center" role="alert">
               {formError}
@@ -223,8 +229,7 @@ export default function JoinPage() {
             </button>
           )}
           <p className="text-muted text-[13px] text-center font-medium leading-tight">
-            Your {shop.reward_after}
-            {ordinal(shop.reward_after)} stamp: {shop.reward_text}
+            Your {ordinal(shop.reward_after)} stamp: {shop.reward_text}
           </p>
         </footer>
       </div>
@@ -232,19 +237,6 @@ export default function JoinPage() {
   )
 }
 
-function ordinal(n: number): string {
-  if (n % 100 >= 11 && n % 100 <= 13) return 'th'
-  switch (n % 10) {
-    case 1:
-      return 'st'
-    case 2:
-      return 'nd'
-    case 3:
-      return 'rd'
-    default:
-      return 'th'
-  }
-}
 
 function StampedScreen({
   joinResult,

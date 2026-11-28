@@ -184,7 +184,7 @@ export async function runAgent(db: Db, shop: ShopRow, opts: RunOptions) {
   const comp = ctx.neighbours.filter((x) => x.complementary)
   trace.add('tool', 'neighbour_shops', comp.length ? `${comp[0].name}, ${comp[0].distance_m} m, complements ${shop.category}` : ctx.neighbours.length ? `${ctx.neighbours.length} shops nearby, none complementary` : 'No opted-in shops nearby')
   trace.add('tool', 'todays_special', ctx.special ? `Today: ${ctx.special}` : 'No special today')
-  trace.add('tool', 'recent_nudges', ctx.recent.enough_history ? `${ctx.recent.came_back} of ${ctx.recent.opened} recent messages were followed by a visit` : `Too little history (${ctx.recent.opened} messages opened in ${config.agent.recentNudgeDays} days)`)
+  trace.add('tool', 'recent_nudges', ctx.recent.enough_history ? `${ctx.recent.came_back} of ${ctx.recent.opened} recent messages were followed by a visit` : `Too little history (${ctx.recent.opened} message${ctx.recent.opened === 1 ? '' : 's'} opened in ${config.agent.recentNudgeDays} days)`)
 
   const n = Math.min(config.agent.maxProposalsPerRun, ctx.remainingToday)
   let drafts: DraftProposal[] = []
