@@ -89,8 +89,8 @@ Deploy = push to GitHub; Vercel deploys. One-time setup steps: `docs/DEPLOY.md`.
 
 ## Current status (keep this section current)
 
-- Phase 0 (scaffold + first deploy): not started
-- Phase 1 (UI on mock data + Checkpoint 1): Stitch export is in `design/stitch/stitch_phir_aana_shop_loyalty_web_app/` (tokens in `warm_paper_ink_street_loyalty/DESIGN.md`; `alexandria/` is ignored). Some Stitch screens contain text that breaks our rules ("verified", invented menu items); the list is in `prompts/ANTIGRAVITY_UI_PROMPT.md`. The UI-only build was handed to a teammate using Antigravity on branch `ui-phase1`. Waiting for their result, then review at Checkpoint 1. No backend yet.
+- Phase 0 (scaffold + first deploy): Next.js app scaffolded at repo root, `config.yaml` converted to `src/config.ts` and deleted, Tailwind tokens and DM Sans configured; Drizzle, `/api/health` and the Vercel deploy are still to do.
+- Phase 1 (UI on mock data + Checkpoint 1): built by a teammate (Antigravity), audited and fixed by Claude Code on 2026-11-28: `/lane` rebuilt with the Stitch `LaneMap`/`QuestSheet`, small spec landing, Stitch shop card and onboarding restored, off-plan payment simulation/collectibles/"verified" copy removed, numberless `wa.me` links in mock mode, nav icon and hydration fixes, ribbons on every mock screen, QR parser fixed with smoke tests (9 passing), Next.js 15.5.29. Waiting for the user's Checkpoint 1 approval. Known open item: `maplibre-gl` 4.7.1 has an advisory fixed only in v6 (major upgrade, not done).
 - Phases 2–7: not started
 - Supabase project, GitHub repo, Vercel project (`docs/DEPLOY.md`): not set up (the user does this in the browser)
 - Paytm gateway test keys: with a teammate, outcome unknown

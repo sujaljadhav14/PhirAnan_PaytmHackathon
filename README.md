@@ -31,7 +31,7 @@ Phones need the deployed HTTPS URL for the camera: see `docs/DEPLOY.md`.
 ## Versions
 
 - Node: `v22.14.0`
-- Next.js: `15.1.0`
+- Next.js: `15.5.29` (upgraded from 15.1.0 for security fixes; eslint-config-next `15.5.29`)
 - React / React DOM: `19.0.0`
 - TypeScript: `5.7.2`
 - Tailwind CSS: `3.4.17`
