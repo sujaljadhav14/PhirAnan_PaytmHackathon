@@ -54,9 +54,6 @@ export function QuestSheet({ quest, shops, onSelectShop }: QuestSheetProps) {
           ))}
       </div>
 
-      <div className="w-full text-center mt-3">
-        <p className="text-[11px] text-dashedPin">Concept screen with sample data</p>
-      </div>
     </BottomSheet>
   )
 }
