@@ -38,6 +38,11 @@ export const config = {
     messageMaxChars: 220,
     candidateLimit: 15,
     poorFitCategories: ['kirana'], // show onboarding hint: daily-need shops benefit less
+    minVisitsForSlowWindow: 20, // below this many visits in 28 days, do not call a window "slow"
+    historyDays: 28, // visits-by-hour window for get_slow_hours
+    recentNudgeDays: 14, // recent_nudges() look-back
+    llmTemperature: 0.2,
+    llmMaxOutputTokens: 1500,
   },
 
   scoreboard: {
@@ -48,6 +53,9 @@ export const config = {
   weather: {
     provider: 'open-meteo' as const,
     cacheMinutes: 30,
+    forecastHours: 12, // look this far ahead for a rain window
+    url: 'https://api.open-meteo.com/v1/forecast',
+    timeoutMs: 5000,
   },
 
   categories: [

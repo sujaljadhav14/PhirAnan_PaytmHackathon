@@ -14,6 +14,7 @@ import { currentLaneForCustomer, laneProgress, laneShopsForCustomer, weeklyLaneS
 import { normaliseIndianMobile } from './phone'
 import { createVisit, rewardProgress, visitCount } from './stamping'
 import { daysBetween, weekStart } from './time'
+import { laneWeather } from './weather'
 import { randomToken, sha256 } from './tokens'
 
 type ShopRow = typeof shops.$inferSelect
@@ -162,6 +163,12 @@ export async function passport(db: Db, customerId: number, now: Date = new Date(
   const target = stored?.targetCount ?? config.lane.questTargetDefault
   const done = Math.min(await weeklyLaneShopsVisited(db, lane.id, customerId, now), target)
   const left = target - done
+  // Weather (Open-Meteo, cached 30 min). The chip and the rain sentence appear only when rain is likely.
+  const w = await laneWeather(db, lane, now)
+  const weather =
+    w && w.rain_window
+      ? { summary: `Rain ${w.rain_window}`, max_precip_probability: w.max_precip_probability, window: w.rain_window, source: w.source, fetched_at: w.fetched_at }
+      : null
   const quest = {
     title:
       stored?.title ??
@@ -171,7 +178,9 @@ export async function passport(db: Db, customerId: number, now: Date = new Date(
     // Phase 4 adds the weather sentence; without weather data the quest never mentions rain.
     reason:
       stored?.reasonText ??
-      `Collect stamps from ${target} different shops on ${lane.name} this week. Rewards are set by the shops.`,
+      (weather
+        ? `Rain is expected ${weather.window}, so a stop at a shop nearby may be welcome. Collect stamps from ${target} different shops on ${lane.name} this week. Rewards are set by the shops.`
+        : `Collect stamps from ${target} different shops on ${lane.name} this week. Rewards are set by the shops.`),
     bonus_text: stored?.bonusText ?? null,
   }
 
@@ -181,7 +190,7 @@ export async function passport(db: Db, customerId: number, now: Date = new Date(
     collected,
     total: pins.length,
     quest,
-    weather: null, // Phase 4 (Open-Meteo, cached 30 min)
+    weather,
     data_mode: await shopsDataMode(db, ids),
   }
 }

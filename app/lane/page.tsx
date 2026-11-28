@@ -109,6 +109,14 @@ export default function LanePage() {
 
       <div className="-mt-7 relative z-30 flex-1 flex flex-col">
         <QuestSheet quest={quest} shops={pins} onSelectShop={openShop} />
+        {p.weather && (
+          <p className="bg-card text-muted text-[11px] text-center pb-4 -mt-1">
+            Weather data:{' '}
+            <a href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer" className="underline">
+              Open-Meteo
+            </a>
+          </p>
+        )}
       </div>
     </main>
   )
