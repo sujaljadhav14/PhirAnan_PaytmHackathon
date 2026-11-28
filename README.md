@@ -21,7 +21,7 @@ One Next.js (TypeScript) app on Vercel, Supabase Postgres as the database, Drizz
 ```powershell
 npm install
 Copy-Item .env.example .env       # fill in the Supabase strings and DEV_TOKEN
-npm run db:push                   # create tables
+npm run db:migrate                # create tables (applies drizzle/*.sql)
 npm run db:seed                   # sample lane, flagged as sample data
 npm run dev                       # http://localhost:3000
 ```

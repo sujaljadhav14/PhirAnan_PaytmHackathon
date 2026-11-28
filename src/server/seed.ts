@@ -59,7 +59,7 @@ export async function resetData(db: Db, scope: 'sample' | 'all' = 'sample') {
 }
 
 /**
- * One sample lane (Marol, from config.dev) with 8 shops, 14 customers and about
+ * One sample lane (Marol, from config.dev) with 8 shops, 15 customers and about
  * 40 visits over the last 28 days, some of them today. Re-seeding replaces the old sample.
  * Returns the sample shops' merchant tokens so the demo can open their dashboards.
  */
@@ -130,19 +130,27 @@ export async function seedSample(db: Db, now: Date = new Date()) {
       if (!r.alreadyToday) made++
     }
   }
-  // A few stamps today so the dashboard is not empty, one of them via a neighbour.
+  // A few stamps today so the dashboard is not empty.
   const earlierToday = (mins: number) => new Date(now.getTime() - mins * 60_000)
-  for (const [i, mins] of [[0, 95], [1, 40], [2, 12]] as const) {
-    const r = await createVisit(db, {
-      shopId: busy[0].id,
-      customerId: customerRows[i].id,
-      source: 'scan',
-      at: earlierToday(mins),
-      fromShopId: i === 2 ? busy[1].id : null,
-      isSample: true,
-    })
+  for (const [i, mins] of [[0, 95], [1, 40]] as const) {
+    const r = await createVisit(db, { shopId: busy[0].id, customerId: customerRows[i].id, source: 'scan', at: earlierToday(mins), isSample: true })
     if (!r.alreadyToday) made++
   }
+  // One new customer today who came through Meena Bakery's link. "Via a neighbour" is
+  // only ever set on a customer's FIRST visit to a shop, so this is a fresh customer.
+  const [newcomer] = await db
+    .insert(customers)
+    .values({
+      tokenHash: sha256(randomToken()),
+      phone: `${config.app.countryCode}9000000098`,
+      name: 'Isha',
+      language: 'hi',
+      isSample: true,
+    })
+    .returning()
+  customerRows.push({ id: newcomer.id })
+  await createVisit(db, { shopId: busy[0].id, customerId: newcomer.id, source: 'scan', at: earlierToday(12), fromShopId: busy[1].id, isSample: true })
+  made++
 
   // Consent to WhatsApp offers from Sharma Tea Stall for about two in three customers.
   for (const c of customerRows) if (rand() < 0.65) await grantConsent(db, c.id, busy[0].id, now)

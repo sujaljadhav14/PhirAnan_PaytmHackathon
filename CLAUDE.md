@@ -50,7 +50,9 @@ One Next.js app at the repo root, deployed on Vercel, with Supabase Postgres as 
 npm install
 Copy-Item .env.example .env        # fill in DATABASE_URL, DATABASE_URL_SESSION, DEV_TOKEN
 npm run dev                        # http://localhost:3000
-npm run db:push                    # create/update tables (drizzle-kit, uses DATABASE_URL_SESSION)
+npm run db:migrate                 # create/update tables from drizzle/*.sql (non-interactive, uses DATABASE_URL_SESSION)
+npm run db:generate                # after a schema change: write the next drizzle/*.sql migration
+npm run db:push                    # drizzle-kit push (interactive prompts; prefer db:migrate)
 npm run db:seed                    # sample lane, flagged is_sample
 npm run build                      # production build check
 npm test                           # tiny smoke tests only (vitest)
@@ -91,9 +93,9 @@ Deploy = push to GitHub; Vercel deploys. One-time setup steps: `docs/DEPLOY.md`.
 
 - Phase 0 (scaffold + first deploy): Next.js app scaffolded at repo root, `config.yaml` converted to `src/config.ts` and deleted, Tailwind tokens and DM Sans configured; Drizzle, `/api/health` and the Vercel deploy are still to do.
 - Phase 1 (UI on mock data + Checkpoint 1): built by a teammate (Antigravity), audited and fixed by Claude Code on 2026-11-28: `/lane` rebuilt with the Stitch `LaneMap`/`QuestSheet`, small spec landing, Stitch shop card and onboarding restored, off-plan payment simulation/collectibles/"verified" copy removed, numberless `wa.me` links in mock mode, nav icon and hydration fixes, ribbons on every mock screen, QR parser fixed with smoke tests (9 passing), Next.js 15.5.29. Waiting for the user's Checkpoint 1 approval. Known open item: `maplibre-gl` 4.7.1 has an advisory fixed only in v6 (major upgrade, not done).
-- Phase 2 (backend core): built on branch `backend` (2026-11-28): Drizzle schema + migration (RLS on all 11 tables), services, 18 API routes, seed and dev routes, honest `data_mode`; 25 smoke tests pass on an in-memory Postgres (PGlite). Not yet run against Supabase (waiting for `DATABASE_URL`, `DATABASE_URL_SESSION`, `DEV_TOKEN`). The UI still uses mock data (wiring is Phase 3).
+- Phase 2 (backend core): done on branch `backend` (2026-11-28). Drizzle schema + migration (RLS on all 11 tables, 0 policies), services, 18 API routes, seed and dev routes, honest `data_mode`; 25 smoke tests pass on PGlite. Run against Supabase: `db:migrate` applied, sample lane seeded (8 shops, 15 customers, 30 visits, all `is_sample`), `/api/health` returns `db: ok, data_mode: sample_mixed`, every route checked live. The UI still uses mock data (wiring is Phase 3). Sample dashboard links are in `seed-links.local.txt` (git-ignored).
 - Phases 3–7: not started
-- Supabase project, GitHub repo, Vercel project (`docs/DEPLOY.md`): not set up (the user does this in the browser)
+- Supabase project: created (region `ap-southeast-1`, Singapore), `.env` filled on the laptop. GitHub repo: set up. Vercel project: not set up yet.
 - Paytm gateway test keys: with a teammate, outcome unknown
 - Event rules (pre-built code allowed? start time?): not confirmed
 
@@ -102,7 +104,7 @@ Deploy = push to GitHub; Vercel deploys. One-time setup steps: `docs/DEPLOY.md`.
 - Whether a printed Paytm business/soundbox QR carries the same `pa` and `pn` fields as the personal-type QR we decoded.
 - Whether the free LLM tier limits hold during the demo (see `docs/RESEARCH.md`); that is why rules mode and a cached plan exist.
 - Camera access on the user's phone over the Vercel URL; test early (Phase 0 deploy check).
-- Latency: set the Vercel function region next to the Supabase region (Vercel's default is Washington D.C.). Check that a Mumbai region is offered for both.
+- Latency: the Supabase project is in Singapore (`ap-southeast-1`), so set the Vercel function region to Singapore (`sin1`), not the default Washington D.C. Measured from the laptop in dev mode: about 1–4 s per API call (several sequential queries each); not yet measured on Vercel.
 - Supabase Free projects pause after 1 week of inactivity (resume in the dashboard); Free limits are 500 MB database and 5 GB egress. Sourced 2026-11-28, see `docs/DEPLOY.md`.
 - Vercel Hobby is fine for a demo (functions up to 300 s with Fluid compute, sourced); its non-commercial-use terms were not read: check them if this becomes a product.
 - Row Level Security with no policies is Supabase's recommended default for tables the browser must not read; confirm in the Supabase docs when creating tables.

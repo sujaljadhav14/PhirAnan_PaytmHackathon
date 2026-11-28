@@ -13,7 +13,7 @@ Hours are my rough estimates for one coder (Claude Code) plus the user testing o
 - [x] `git init` if needed; ONE Next.js app (App Router, TypeScript, Tailwind) at the repo root, folders per `docs/ARCHITECTURE.md` §2
 - [x] Convert `config.yaml` to `src/config.ts` (same keys), delete the YAML
 - [x] Drizzle + postgres.js client (`prepare: false`), `drizzle.config.ts`, scripts `db:push`, `db:seed`, `test`
-- [ ] `/api/health` returning `status`, `db` (a real `select 1`), `data_mode` (built; `not_configured` path checked; `select 1` on Supabase not run yet)
+- [x] `/api/health` returning `status`, `db` (a real `select 1`), `data_mode` (checked on Supabase from the laptop: `db: ok`)
 - [x] Tokens from `docs/UI_SPEC.md`, DM Sans, router with all routes as placeholders
 - [x] README with PowerShell commands and pinned versions
 - [ ] **First deploy check** (once the user has done DEPLOY.md): `/api/health` on the Vercel URL shows `db: ok`; open it on a phone
@@ -27,7 +27,7 @@ Hours are my rough estimates for one coder (Claude Code) plus the user testing o
 - [ ] **Checkpoint 1** — stop
 
 ## Phase 2 — Backend core (about 1.5 h)
-- [ ] Drizzle schema (`src/server/db/schema.ts`), `db:push`, RLS enabled on every table with no policies (schema and migration done, RLS on all 11 tables; `db:push` waits for the Supabase strings)
+- [x] Drizzle schema (`src/server/db/schema.ts`), `db:push`, RLS enabled on every table with no policies (applied with `npm run db:migrate`; 11 tables, RLS on, 0 policies)
 - [x] `upi-parser` with the two fixtures from `docs/RESEARCH.md`
 - [x] Route handlers: onboarding, join/stamp (one per day), feed, dashboard, passport (without weather), stop links
 - [x] Phone normalisation (`^[6-9]\d{9}$`), masked labels, token hashing (SHA-256), `DEV_TOKEN` on dev routes

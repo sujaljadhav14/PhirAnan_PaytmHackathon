@@ -198,7 +198,7 @@ describe('honest data_mode', () => {
 
     const seeded = await seedSample(db, new Date('2026-11-29T08:00:00Z'))
     expect(seeded.shops).toHaveLength(8)
-    expect(seeded.customers).toBe(14)
+    expect(seeded.customers).toBe(15)
     expect(seeded.visits).toBeGreaterThan(20)
     expect(await globalDataMode(db)).toBe('sample_mixed')
 
@@ -208,6 +208,10 @@ describe('honest data_mode', () => {
     const dash = await dashboard(db, sampleRow, new Date('2026-11-29T08:00:00Z'))
     expect(dash.data_mode).toBe('sample_mixed')
     expect(dash.today.stamps).toBeGreaterThan(0)
+    // "via a neighbour" only ever appears on a customer's first visit
+    const f = await feed(db, sampleRow, null)
+    for (const item of f.items) if (item.from_shop) expect(item.visit_number).toBe(1)
+    expect(f.items.some((i) => i.from_shop)).toBe(true)
     const sb = await scoreboard(db, sampleRow, new Date('2026-11-29T08:00:00Z'))
     expect(sb.data_mode).toBe('sample_mixed')
     expect(sb.show_ratio).toBe(false) // no messages yet: counts only

@@ -9,3 +9,6 @@ next-env.d.ts
 *.log
 .DS_Store
 coverage/
+
+# local-only notes (sample dashboard links with tokens)
+*.local.txt
