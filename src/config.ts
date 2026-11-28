@@ -1,0 +1,78 @@
+// Phir Aana — typed config (converted from config.yaml)
+// Single source of truth for all tunables. No magic numbers in code.
+
+export const config = {
+  app: {
+    name: 'Phir Aana',
+    timezone: 'Asia/Kolkata',
+    languages: ['en', 'hi', 'mr'] as const,
+    defaultLanguage: 'en' as const,
+    countryCode: '91',
+  },
+
+  stamps: {
+    maxPerCustomerPerShopPerDay: 1,
+    geoRadiusM: 300, // generous; only sets geo_ok, never blocks a stamp
+    rewardAfterDefault: 5,
+    rewardAfterMin: 3,
+    rewardAfterMax: 10,
+  },
+
+  lane: {
+    joinRadiusM: 500, // new shop joins nearest lane within this distance, else creates one
+    neighbourRadiusM: 400, // neighbour_shops tool distance cap
+    questTargetDefault: 3, // distinct shops to visit in a week
+  },
+
+  agent: {
+    maxProposalsPerRun: 3,
+    maxProposalsPerShopPerDay: 3,
+    maxToolCalls: 8, // loop mode; about 6 expected
+    llmTimeoutS: 20,
+    customerCooldownDays: 7, // one message per customer per week per shop
+    winbackAfterDays: 10,
+    minVisitsForWinback: 2,
+    slowWindowHours: 2,
+    rainProbabilityThreshold: 60, // percent; rain may be mentioned only at or above this
+    rainMentionCategories: ['tea', 'cafe', 'snacks', 'bakery', 'juice'],
+    messageMaxChars: 220,
+    candidateLimit: 15,
+    poorFitCategories: ['kirana'], // show onboarding hint: daily-need shops benefit less
+  },
+
+  scoreboard: {
+    returnWindowDays: 7,
+    minMessagesToShowRatio: 5, // below this, show counts only and "too few" note
+  },
+
+  weather: {
+    provider: 'open-meteo' as const,
+    cacheMinutes: 30,
+  },
+
+  categories: [
+    'tea', 'cafe', 'bakery', 'juice', 'snacks',
+    'salon', 'tailor', 'repair', 'kirana', 'other',
+  ] as const,
+
+  complementaryCategories: {
+    tea: ['bakery', 'snacks'],
+    cafe: ['bakery', 'salon'],
+    bakery: ['tea', 'cafe', 'juice'],
+    juice: ['snacks', 'bakery'],
+    snacks: ['tea', 'juice'],
+    salon: ['cafe', 'tea'],
+    tailor: ['cafe', 'tea'],
+    repair: ['tea', 'cafe'],
+    kirana: [] as string[],
+    other: [] as string[],
+  } as Record<string, string[]>,
+
+  dev: {
+    seedLaneName: 'Marol Lane',
+    seedCenter: { lat: 19.1136, lon: 72.8697 },
+  },
+} as const
+
+export type Category = typeof config.categories[number]
+export type Language = typeof config.app.languages[number]

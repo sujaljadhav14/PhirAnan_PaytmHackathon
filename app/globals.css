@@ -1,0 +1,94 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html, body {
+    width: 100%;
+    min-height: 100%;
+    margin: 0;
+    padding: 0;
+    overscroll-behavior: none;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  body {
+    background-color: #F7F4EC;
+    color: #101A2B;
+    font-family: 'DM Sans', sans-serif;
+  }
+
+  /* Safe area helpers */
+  .pb-safe { padding-bottom: env(safe-area-inset-bottom, 0px); }
+  .pt-safe { padding-top: env(safe-area-inset-top, 0px); }
+
+  /* Hide scrollbar */
+  ::-webkit-scrollbar { display: none; }
+
+  /* Focus ring — ink colour, no blue */
+  *:focus-visible {
+    outline: 2px solid #101A2B;
+    outline-offset: 2px;
+  }
+
+  /* Reduced motion */
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation-duration: 0.01ms !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}
+
+@layer components {
+  /* Bottom sheet */
+  .bottom-sheet {
+    @apply bg-card rounded-sheet;
+    box-shadow: 0px -8px 24px rgba(16, 26, 43, 0.06), 0px -1px 0px #DAD3C2;
+  }
+
+  /* Cards */
+  .pa-card {
+    @apply bg-card border-2 border-warmBorder rounded-card;
+    box-shadow: 4px 4px 0px rgba(16, 26, 43, 0.08);
+  }
+
+  /* Primary button */
+  .btn-primary {
+    @apply h-14 bg-ink text-card font-bold text-base rounded-btn flex items-center justify-center;
+    box-shadow: 3px 3px 0px rgba(16, 26, 43, 0.15);
+    transition: transform 0.1s ease, box-shadow 0.1s ease;
+  }
+  .btn-primary:active {
+    transform: translate(2px, 2px);
+    box-shadow: none;
+  }
+
+  /* Secondary button */
+  .btn-secondary {
+    @apply h-14 bg-card text-ink font-bold text-base rounded-btn border-2 border-ink flex items-center justify-center;
+    transition: transform 0.1s ease;
+  }
+  .btn-secondary:active {
+    transform: translate(2px, 2px);
+  }
+
+  /* Chip */
+  .chip {
+    @apply bg-card text-ink font-bold text-sm border-2 border-warmBorder rounded-chip px-4 py-2;
+  }
+  .chip-selected {
+    @apply bg-amber text-ink font-bold text-sm border-2 border-ink rounded-chip px-4 py-2;
+  }
+
+  /* Label tracked (teal uppercase) */
+  .label-tracked {
+    @apply text-teal text-xs font-bold tracking-[2px] uppercase;
+  }
+
+  /* Sample ribbon */
+  .ribbon {
+    @apply bg-amber text-ink text-xs font-bold text-center py-2 px-4;
+  }
+}

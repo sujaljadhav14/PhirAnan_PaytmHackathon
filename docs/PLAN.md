@@ -10,19 +10,19 @@ Hours are my rough estimates for one coder (Claude Code) plus the user testing o
 - **Checkpoint 4:** full demo rehearsal from `docs/DEMO_SCRIPT.md`, backup video recorded by the user.
 
 ## Phase 0 — Scaffold and first deploy (about 0.75 h; needs the user for `docs/DEPLOY.md` steps 1–3, about 20–30 min, in parallel)
-- [ ] `git init` if needed; ONE Next.js app (App Router, TypeScript, Tailwind) at the repo root, folders per `docs/ARCHITECTURE.md` §2
-- [ ] Convert `config.yaml` to `src/config.ts` (same keys), delete the YAML
+- [x] `git init` if needed; ONE Next.js app (App Router, TypeScript, Tailwind) at the repo root, folders per `docs/ARCHITECTURE.md` §2
+- [x] Convert `config.yaml` to `src/config.ts` (same keys), delete the YAML
 - [ ] Drizzle + postgres.js client (`prepare: false`), `drizzle.config.ts`, scripts `db:push`, `db:seed`, `test`
 - [ ] `/api/health` returning `status`, `db` (a real `select 1`), `data_mode`
-- [ ] Tokens from `docs/UI_SPEC.md`, DM Sans, router with all routes as placeholders
-- [ ] README with PowerShell commands and pinned versions
+- [x] Tokens from `docs/UI_SPEC.md`, DM Sans, router with all routes as placeholders
+- [x] README with PowerShell commands and pinned versions
 - [ ] **First deploy check** (once the user has done DEPLOY.md): `/api/health` on the Vercel URL shows `db: ok`; open it on a phone
 - [ ] Fallback if Vercel or Supabase sign-up is blocked: keep building Phase 1 and run locally; tell the user; any hosted Postgres works by changing the two connection strings
 
 ## Phase 1 — UI on mock data (about 3 h)
-- [ ] Shared components (`docs/UI_SPEC.md` §7), `Ribbon` "SAMPLE UI FIXTURE — not real data"
-- [ ] Customer: C1–C5 incl. states; lane map with MapLibre (tilt, pins, attribution) on mock shops
-- [ ] Merchant: M1 scanner UI (camera loop with jsQR already decoding a real QR image is a bonus), M2–M9, trace timeline and proposal cards on a mock run
+- [x] Shared components (`docs/UI_SPEC.md` §7), `Ribbon` "SAMPLE UI FIXTURE — not real data"
+- [x] Customer: C1–C5 incl. states; lane map with MapLibre (tilt, pins, attribution) on mock shops
+- [x] Merchant: M1 scanner UI (camera loop with jsQR already decoding a real QR image is a bonus), M2–M9, trace timeline and proposal cards on a mock run
 - [ ] Mobile 390 and desktop 1366 checked; screenshots for the user
 - [ ] **Checkpoint 1** — stop
 

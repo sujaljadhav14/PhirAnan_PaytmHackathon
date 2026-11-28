@@ -89,8 +89,8 @@ Deploy = push to GitHub; Vercel deploys. One-time setup steps: `docs/DEPLOY.md`.
 
 ## Current status (keep this section current)
 
-- Phase 0 (scaffold + first deploy): not started
-- Phase 1 (UI on mock data + Checkpoint 1): Stitch export is in `design/stitch/stitch_phir_aana_shop_loyalty_web_app/` (tokens in `warm_paper_ink_street_loyalty/DESIGN.md`; `alexandria/` is ignored). Some Stitch screens contain text that breaks our rules ("verified", invented menu items); the list is in `prompts/ANTIGRAVITY_UI_PROMPT.md`. The UI-only build was handed to a teammate using Antigravity on branch `ui-phase1`. Waiting for their result, then review at Checkpoint 1. No backend yet.
+- Phase 0 (scaffold + first deploy): Next.js app scaffolded at repo root, `config.yaml` converted to `src/config.ts` and deleted, Tailwind tokens and DM Sans configured; DB/Drizzle/`/api/health`/Vercel deploy still pending Phase 2.
+- Phase 1 (UI on mock data + Checkpoint 1): Complete on branch `ui-phase1`. All customer routes (`/`, `/j/[code]`, `/lane`, `/shop/[code]`, `/x/[token]`) and merchant routes (`/merchant/new`, `/merchant`, `/merchant/plan`, `/merchant/customers`, `/merchant/scoreboard`, `/merchant/qr`, `/merchant/enter`) built on mock data from `src/lib/mock/` via `src/lib/data.ts`, with the `"SAMPLE UI FIXTURE — not real data"` ribbon. Ready for Checkpoint 1 review.
 - Phases 2–7: not started
 - Supabase project, GitHub repo, Vercel project (`docs/DEPLOY.md`): not set up (the user does this in the browser)
 - Paytm gateway test keys: with a teammate, outcome unknown

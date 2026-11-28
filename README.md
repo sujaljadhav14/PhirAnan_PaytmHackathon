@@ -30,7 +30,16 @@ Phones need the deployed HTTPS URL for the camera: see `docs/DEPLOY.md`.
 
 ## Versions
 
-Record the pinned versions here after install (Node, Next.js, React, TypeScript, Tailwind, Drizzle, postgres.js, MapLibre GL, jsqr, qrcode, zod, vitest).
+- Node: `v22.14.0`
+- Next.js: `15.1.0`
+- React / React DOM: `19.0.0`
+- TypeScript: `5.7.2`
+- Tailwind CSS: `3.4.17`
+- MapLibre GL: `4.7.1`
+- jsQR: `1.4.0`
+- qrcode: `1.5.4`
+- lucide-react: `0.468.0`
+- vitest: `2.1.8` (devDependency; backend/DB packages added in Phase 2)
 
 ## Attribution
 
