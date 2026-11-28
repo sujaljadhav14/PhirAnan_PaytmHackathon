@@ -1,109 +1,109 @@
-    # CLAUDE.md — Phir Aana
+# CLAUDE.md — Phir Aana
 
-    Claude Code: read this file first, then `docs/CONTEXT.md`, `docs/ARCHITECTURE.md`, `docs/AGENT.md`, `docs/UI_SPEC.md`, `docs/PLAN.md`, `docs/DEMO_SCRIPT.md`. Sources and measured facts are in `docs/RESEARCH.md`. Do not ask the user to re-explain anything that is written there.
+Claude Code: read this file first, then `docs/CONTEXT.md`, `docs/ARCHITECTURE.md`, `docs/AGENT.md`, `docs/UI_SPEC.md`, `docs/PLAN.md`, `docs/DEMO_SCRIPT.md`. Sources and measured facts are in `docs/RESEARCH.md`. Do not ask the user to re-explain anything that is written there.
 
-    ## Project
+## Project
 
-    **Phir Aana** ("come again") is a hackathon prototype for the **Paytm Build for India AI Hackathon, Track 1 "Merchant Growth AI"** (the AI business partner for every Paytm merchant). On-site event: **29 Nov 2026, Paytm Marol, Andheri East, Mumbai**. Team "Bet-ters". **You are the only coder.** The user relays, tests on a phone, and decides. A working, honest, good-looking V1 beats breadth.
+**Phir Aana** ("come again") is a hackathon prototype for the **Paytm Build for India AI Hackathon, Track 1 "Merchant Growth AI"** (the AI business partner for every Paytm merchant). On-site event: **29 Nov 2026, Paytm Marol, Andheri East, Mumbai**. Team "Bet-ters". **You are the only coder.** The user relays, tests on a phone, and decides. A working, honest, good-looking V1 beats breadth.
 
-    - **One-line product:** after a customer pays a small shop by UPI, they join with one scan and collect a stamp; they get a "lane passport" map of nearby shops; the shop gets a daily AI-prepared plan of who to message and why, sent with one tap on WhatsApp.
-    - **Users:** (1) the shop owner (chai stall, bakery, salon, tailor, cafe); (2) their customers, who have just paid by UPI.
-    - **Decision supported:** which customer to bring back today, with which message, and which neighbouring shop to send people to.
-    - **Core loop:** Join (scan, stamp) → Remember (visits, consent) → Decide (agent proposes, merchant approves) → Act (WhatsApp tap) → Measure (honest scoreboard).
-    - **Stamp is claimed, not verified** in V1 (two-scan). V2 (Paytm gateway test keys, later, by a teammate) makes it `paytm_verified`. Everything downstream stays the same because there is a single stamp event: `create_visit(shop, customer, source)`.
+- **One-line product:** after a customer pays a small shop by UPI, they join with one scan and collect a stamp; they get a "lane passport" map of nearby shops; the shop gets a daily AI-prepared plan of who to message and why, sent with one tap on WhatsApp.
+- **Users:** (1) the shop owner (chai stall, bakery, salon, tailor, cafe); (2) their customers, who have just paid by UPI.
+- **Decision supported:** which customer to bring back today, with which message, and which neighbouring shop to send people to.
+- **Core loop:** Join (scan, stamp) → Remember (visits, consent) → Decide (agent proposes, merchant approves) → Act (WhatsApp tap) → Measure (honest scoreboard).
+- **Stamp is claimed, not verified** in V1 (two-scan). V2 (Paytm gateway test keys, later, by a teammate) makes it `paytm_verified`. Everything downstream stays the same because there is a single stamp event: `create_visit(shop, customer, source)`.
 
-    ## Hard rules (never break these)
+## Hard rules (never break these)
 
-    1. **No fabricated data, metrics or results.** Every number in the app, docs, deck or demo comes from code run on the database or from a cited source. Seeded demo rows are flagged `is_sample = 1` and the UI shows a visible ribbon "SAMPLE DATA — not real customers" whenever any are included. `/api/health` reports `data_mode: "live"` or `"sample_mixed"` and must never say `live` while sample rows are in the response.
-    2. **Mock data in the UI only in `src/lib/mock/`**, and then the app shows the ribbon "SAMPLE UI FIXTURE — not real data".
-    3. **No API keys or personal data in the repo.** Keys live in `.env` (git-ignored) and in Vercel's environment-variable settings; `.env.example` has no values. The whole app must run with no key and no LLM (`AGENT_MODE=rules`).
-    4. **No phone numbers, UPI IDs or names in logs, screenshots, docs or commits.** Use dummies (`98XXXXXX10`, `shop@upi`). The user's real UPI ID contains their phone number: treat it as personal data.
-    5. **Wording.** Say "stamp" and "claimed" for the scan source; say "verified" only for `source = paytm_verified`. Never say a message "caused" a return: say "came back within 7 days of a message". Never claim uplift, ROI or compliance. The memory of past outcomes is in-context only: say "no model training".
-    6. **Consent and caps are enforced in code, not by the prompt.** Only customers with active consent for that shop can be proposed; max 3 proposals per shop per day; max 1 message per customer per 7 days. The LLM can only pick customer IDs that a tool returned in the same run.
-    7. **Human in the loop.** Nothing is sent by the app. The merchant taps a button that opens `https://wa.me/<number>?text=<message>`. Say so plainly: a tap is a platform limit used as a safety feature.
-    8. **No cross-shop data leaks.** A shop never sees what a customer did at another shop. Only the customer's own passport shows several shops. Shops are messaged only by shops they consented to.
-    9. **Respect data terms.** Keep the CARTO/OpenStreetMap map attribution visible; attribute Open-Meteo; cache weather for 30 minutes (fair use). Do not use Paytm, WhatsApp or UPI logos or imply endorsement; put "Concept prototype, not affiliated with Paytm" in the footer of the landing page and pitch pages.
-    10. **Scope guard.** Build Tier A first. Do not start Tier B/C until Tier A works end to end on a phone. Never add anything from the Cut list.
-    11. **UI first.** Phase 1 builds the full UI on mock data and stops for the user's approval (Checkpoint 1). Do not build the backend before that unless the user says so.
+1. **No fabricated data, metrics or results.** Every number in the app, docs, deck or demo comes from code run on the database or from a cited source. Seeded demo rows are flagged `is_sample = 1` and the UI shows a visible ribbon "SAMPLE DATA — not real customers" whenever any are included. `/api/health` reports `data_mode: "live"` or `"sample_mixed"` and must never say `live` while sample rows are in the response.
+2. **Mock data in the UI only in `src/lib/mock/`**, and then the app shows the ribbon "SAMPLE UI FIXTURE — not real data".
+3. **No API keys or personal data in the repo.** Keys live in `.env` (git-ignored) and in Vercel's environment-variable settings; `.env.example` has no values. The whole app must run with no key and no LLM (`AGENT_MODE=rules`).
+4. **No phone numbers, UPI IDs or names in logs, screenshots, docs or commits.** Use dummies (`98XXXXXX10`, `shop@upi`). The user's real UPI ID contains their phone number: treat it as personal data.
+5. **Wording.** Say "stamp" and "claimed" for the scan source; say "verified" only for `source = paytm_verified`. Never say a message "caused" a return: say "came back within 7 days of a message". Never claim uplift, ROI or compliance. The memory of past outcomes is in-context only: say "no model training".
+6. **Consent and caps are enforced in code, not by the prompt.** Only customers with active consent for that shop can be proposed; max 3 proposals per shop per day; max 1 message per customer per 7 days. The LLM can only pick customer IDs that a tool returned in the same run.
+7. **Human in the loop.** Nothing is sent by the app. The merchant taps a button that opens `https://wa.me/<number>?text=<message>`. Say so plainly: a tap is a platform limit used as a safety feature.
+8. **No cross-shop data leaks.** A shop never sees what a customer did at another shop. Only the customer's own passport shows several shops. Shops are messaged only by shops they consented to.
+9. **Respect data terms.** Keep the CARTO/OpenStreetMap map attribution visible; attribute Open-Meteo; cache weather for 30 minutes (fair use). Do not use Paytm, WhatsApp or UPI logos or imply endorsement; put "Concept prototype, not affiliated with Paytm" in the footer of the landing page and pitch pages.
+10. **Scope guard.** Build Tier A first. Do not start Tier B/C until Tier A works end to end on a phone. Never add anything from the Cut list.
+11. **UI first.** Phase 1 builds the full UI on mock data and stops for the user's approval (Checkpoint 1). Do not build the backend before that unless the user says so.
 
-    ## Scope tiers
+## Scope tiers
 
-    - **Tier A (must ship):** merchant onboarding by scanning their Paytm QR (camera, upload and manual fallbacks); shop join QR; customer join and stamp (one per day, consent per shop); live feed on the merchant dashboard; lane passport map with quest sheet; growth agent daily plan with visible trace and one-tap WhatsApp approval (three modes: loop, single, rules); "Today at my shop"; honest scoreboard; sample-data seed with ribbon; mobile and desktop layouts.
-    - **Tier B (if A works end to end):** neighbour invite flow between merchants; "reward given" marking; printable QR poster; Hindi and Marathi UI strings; cached demo-day plan; customer list page.
-    - **Tier C (optional):** V2 Paytm-verified stamp via Payment Gateway test keys; festival calendar; real deployment (hosted Postgres).
-    - **Cut (never build):** in-app ordering, catalog or cart; AR or 3D shop models; OTP; payment verification in V1; languages beyond English, Hindi, Marathi; chat assistant; pricing advice; inventory; voice; LLM-written reports; WhatsApp Business API; model training; any "AI predicts sales" claim.
+- **Tier A (must ship):** merchant onboarding by scanning their Paytm QR (camera, upload and manual fallbacks); shop join QR; customer join and stamp (one per day, consent per shop); live feed on the merchant dashboard; lane passport map with quest sheet; growth agent daily plan with visible trace and one-tap WhatsApp approval (three modes: loop, single, rules); "Today at my shop"; honest scoreboard; sample-data seed with ribbon; mobile and desktop layouts.
+- **Tier B (if A works end to end):** neighbour invite flow between merchants; "reward given" marking; printable QR poster; Hindi and Marathi UI strings; cached demo-day plan; customer list page.
+- **Tier C (optional):** V2 Paytm-verified stamp via Payment Gateway test keys; festival calendar; real deployment (hosted Postgres).
+- **Cut (never build):** in-app ordering, catalog or cart; AR or 3D shop models; OTP; payment verification in V1; languages beyond English, Hindi, Marathi; chat assistant; pricing advice; inventory; voice; LLM-written reports; WhatsApp Business API; model training; any "AI predicts sales" claim.
 
-    ## Stack (revised 2026-11-28 for easy deployment; details in `docs/ARCHITECTURE.md` and `docs/DEPLOY.md`)
+## Stack (revised 2026-11-28 for easy deployment; details in `docs/ARCHITECTURE.md` and `docs/DEPLOY.md`)
 
-    One Next.js app at the repo root, deployed on Vercel, with Supabase Postgres as the database. No separate backend server and no tunnel.
+One Next.js app at the repo root, deployed on Vercel, with Supabase Postgres as the database. No separate backend server and no tunnel.
 
-    - **App:** Next.js (App Router) + TypeScript + Tailwind, mobile-first. The API is route handlers in `app/api/**/route.ts` (Node runtime). Validation with zod.
-    - **Database:** **SQL, Supabase Postgres** (not MongoDB). Drizzle ORM with `postgres` (postgres.js). The running app connects through Supabase's **transaction pooler (port 6543) with `prepare: false`**; `db:push` and `db:seed` use the **session pooler (port 5432)**. Never use the "Direct connection" string (IPv6-only). No `supabase-js`, no anon key in the browser; Row Level Security enabled on every table with no policies.
-    - **Map and QR:** MapLibre GL (CARTO Positron, tilted); `jsqr` + `getUserMedia` to read QR codes; `qrcode` to draw them.
-    - **Agent:** TypeScript in `src/server/agent/`; provider from env (`LLM_PROVIDER`, `LLM_MODEL`, `LLM_API_KEY`, `LLM_BASE_URL`) through the `openai` package (OpenAI-compatible endpoints) or `@anthropic-ai/sdk`; modes `loop | single | rules` with automatic fallback loop → single → rules.
-    - **Weather:** Open-Meteo, cached in the database (serverless instances do not share memory). **Messaging:** `wa.me` links only.
-    - **Hosting:** push to GitHub → Vercel builds and deploys on a stable HTTPS URL (phone cameras need HTTPS). Local dev: `npm run dev` against the same Supabase project.
+- **App:** Next.js (App Router) + TypeScript + Tailwind, mobile-first. The API is route handlers in `app/api/**/route.ts` (Node runtime). Validation with zod.
+- **Database:** **SQL, Supabase Postgres** (not MongoDB). Drizzle ORM with `postgres` (postgres.js). The running app connects through Supabase's **transaction pooler (port 6543) with `prepare: false`**; `db:push` and `db:seed` use the **session pooler (port 5432)**. Never use the "Direct connection" string (IPv6-only). No `supabase-js`, no anon key in the browser; Row Level Security enabled on every table with no policies.
+- **Map and QR:** MapLibre GL (CARTO Positron, tilted); `jsqr` + `getUserMedia` to read QR codes; `qrcode` to draw them.
+- **Agent:** TypeScript in `src/server/agent/`; provider from env (`LLM_PROVIDER`, `LLM_MODEL`, `LLM_API_KEY`, `LLM_BASE_URL`) through the `openai` package (OpenAI-compatible endpoints) or `@anthropic-ai/sdk`; modes `loop | single | rules` with automatic fallback loop → single → rules.
+- **Weather:** Open-Meteo, cached in the database (serverless instances do not share memory). **Messaging:** `wa.me` links only.
+- **Hosting:** push to GitHub → Vercel builds and deploys on a stable HTTPS URL (phone cameras need HTTPS). Local dev: `npm run dev` against the same Supabase project.
 
-    ## Commands (user is on Windows; use PowerShell-safe commands)
+## Commands (user is on Windows; use PowerShell-safe commands)
 
-    ```powershell
-    npm install
-    Copy-Item .env.example .env        # fill in DATABASE_URL, DATABASE_URL_SESSION, DEV_TOKEN
-    npm run dev                        # http://localhost:3000
-    npm run db:push                    # create/update tables (drizzle-kit, uses DATABASE_URL_SESSION)
-    npm run db:seed                    # sample lane, flagged is_sample
-    npm run build                      # production build check
-    npm test                           # tiny smoke tests only (vitest)
-    ```
+```powershell
+npm install
+Copy-Item .env.example .env        # fill in DATABASE_URL, DATABASE_URL_SESSION, DEV_TOKEN
+npm run dev                        # http://localhost:3000
+npm run db:push                    # create/update tables (drizzle-kit, uses DATABASE_URL_SESSION)
+npm run db:seed                    # sample lane, flagged is_sample
+npm run build                      # production build check
+npm test                           # tiny smoke tests only (vitest)
+```
 
-    Deploy = push to GitHub; Vercel deploys. One-time setup steps: `docs/DEPLOY.md`.
+Deploy = push to GitHub; Vercel deploys. One-time setup steps: `docs/DEPLOY.md`.
 
-    ## Conventions
+## Conventions
 
-    - Read all tunables (caps, radii, windows, complementary categories, thresholds) from `src/config.ts`. In Phase 0 convert `config.yaml` into it (same keys, typed) and delete the YAML so there is one source of truth. No magic numbers in code.
-    - TypeScript strict. Request and response shapes are zod schemas used by the route handlers and mirrored by the typed client `src/lib/api.ts` (contract in `docs/ARCHITECTURE.md` §6). The browser never decides eligibility, caps or consent: it only calls the API.
-    - Server-only code (database, agent, secrets) lives in `src/server/` and is never imported by client components (use the `server-only` package).
-    - Timestamps are `timestamptz` (UTC). `local_date` (Asia/Kolkata) is stored on visits for the one-per-day rule.
-    - Serverless rules: no state that must be shared in memory (use the database); set `maxDuration` on the agent route; keep the database client small.
-    - UI: mobile-first at 390 px for customer screens; merchant screens work at 390 px and 1366 px. Tap targets at least 48 px. Colours, fonts and copy rules are in `docs/UI_SPEC.md`. Visual reference: Stitch exports in `design/stitch/` (PNG + HTML/CSS + tokens) when present.
-    - Tests: only smoke tests (config loads; one stamp per day; consent filter; caps; QR parser; rules-mode plan). Do not spend more time on tests unless the user asks.
-    - Seed data lives only in `src/server/seed.ts` and is flagged `is_sample`. Dev routes (`/api/dev/*`) and the `/dev` page require `DEV_TOKEN`.
+- Read all tunables (caps, radii, windows, complementary categories, thresholds) from `src/config.ts`. In Phase 0 convert `config.yaml` into it (same keys, typed) and delete the YAML so there is one source of truth. No magic numbers in code.
+- TypeScript strict. Request and response shapes are zod schemas used by the route handlers and mirrored by the typed client `src/lib/api.ts` (contract in `docs/ARCHITECTURE.md` §6). The browser never decides eligibility, caps or consent: it only calls the API.
+- Server-only code (database, agent, secrets) lives in `src/server/` and is never imported by client components (use the `server-only` package).
+- Timestamps are `timestamptz` (UTC). `local_date` (Asia/Kolkata) is stored on visits for the one-per-day rule.
+- Serverless rules: no state that must be shared in memory (use the database); set `maxDuration` on the agent route; keep the database client small.
+- UI: mobile-first at 390 px for customer screens; merchant screens work at 390 px and 1366 px. Tap targets at least 48 px. Colours, fonts and copy rules are in `docs/UI_SPEC.md`. Visual reference: Stitch exports in `design/stitch/` (PNG + HTML/CSS + tokens) when present.
+- Tests: only smoke tests (config loads; one stamp per day; consent filter; caps; QR parser; rules-mode plan). Do not spend more time on tests unless the user asks.
+- Seed data lives only in `src/server/seed.ts` and is flagged `is_sample`. Dev routes (`/api/dev/*`) and the `/dev` page require `DEV_TOKEN`.
 
-    ## Working style
+## Working style
 
-    - Follow `docs/PLAN.md` and tick its boxes as phases finish. Commit after each phase with a clear message (run `git init` if there is no repo; never commit `.env`, `node_modules`, `.next`).
-    - Run the code and show real output before saying something works. Never write "verified" about something not executed.
-    - At each Checkpoint in `docs/PLAN.md`, stop and report to the user in plain words: what runs, what does not, what is mocked.
-    - If a step fails twice or takes more than about 20 minutes, take the fallback listed in `docs/PLAN.md` and tell the user.
-    - Do not silently change a decision in "Decisions log" below; propose the change with the reason.
+- Follow `docs/PLAN.md` and tick its boxes as phases finish. Commit after each phase with a clear message (run `git init` if there is no repo; never commit `.env`, `node_modules`, `.next`).
+- Run the code and show real output before saying something works. Never write "verified" about something not executed.
+- At each Checkpoint in `docs/PLAN.md`, stop and report to the user in plain words: what runs, what does not, what is mocked.
+- If a step fails twice or takes more than about 20 minutes, take the fallback listed in `docs/PLAN.md` and tell the user.
+- Do not silently change a decision in "Decisions log" below; propose the change with the reason.
 
-    ## Decisions log
+## Decisions log
 
-    - 2026-11-28 — Name "Phir Aana" (working name; trademark not checked).
-    - 2026-11-28 — Build the **two-scan** version first. A teammate applies for Paytm gateway test keys in parallel; if they work, the **one-scan** version (payment confirmed by Paytm creates the stamp) becomes V2 and the headline.
-    - 2026-11-28 — In-app ordering, catalog and cart are cut; replaced by a prefilled "Message the shop on WhatsApp" button.
-    - 2026-11-28 — SQL, not MongoDB.
-    - 2026-11-28 (evening) — **Stack changed for easy deployment:** one Next.js app on Vercel + Supabase Postgres (Drizzle). This replaces the earlier plan of Vite + FastAPI + SQLite + tunnel. Reasons: one project, git-push deploy, a stable HTTPS URL (camera works, QR codes never break), no second server, no tunnel. The earlier objection to Next.js was static export; on Vercel it runs as a server.
-    - 2026-11-28 — LLM provider is decided later and read from env; start on `AGENT_MODE=rules` so the app never depends on a key.
-    - 2026-11-28 — Decoded sample of a real Paytm personal-type UPI QR: `upi://pay?pa=<id>&pn=<name>` (no `mc=` field). Shop name must be editable after the scan.
+- 2026-11-28 — Name "Phir Aana" (working name; trademark not checked).
+- 2026-11-28 — Build the **two-scan** version first. A teammate applies for Paytm gateway test keys in parallel; if they work, the **one-scan** version (payment confirmed by Paytm creates the stamp) becomes V2 and the headline.
+- 2026-11-28 — In-app ordering, catalog and cart are cut; replaced by a prefilled "Message the shop on WhatsApp" button.
+- 2026-11-28 — SQL, not MongoDB.
+- 2026-11-28 (evening) — **Stack changed for easy deployment:** one Next.js app on Vercel + Supabase Postgres (Drizzle). This replaces the earlier plan of Vite + FastAPI + SQLite + tunnel. Reasons: one project, git-push deploy, a stable HTTPS URL (camera works, QR codes never break), no second server, no tunnel. The earlier objection to Next.js was static export; on Vercel it runs as a server.
+- 2026-11-28 — LLM provider is decided later and read from env; start on `AGENT_MODE=rules` so the app never depends on a key.
+- 2026-11-28 — Decoded sample of a real Paytm personal-type UPI QR: `upi://pay?pa=<id>&pn=<name>` (no `mc=` field). Shop name must be editable after the scan.
 
-    ## Current status (keep this section current)
+## Current status (keep this section current)
 
-    - Phase 0 (scaffold + first deploy): Next.js app scaffolded at repo root, `config.yaml` converted to `src/config.ts` and deleted, Tailwind tokens and DM Sans configured; DB/Drizzle/`/api/health`/Vercel deploy still pending Phase 2.
-    - Phase 1 (UI on mock data + Checkpoint 1): Complete on branch `ui-phase1`. All customer routes (`/`, `/j/[code]`, `/lane`, `/shop/[code]`, `/x/[token]`) and merchant routes (`/merchant/new`, `/merchant`, `/merchant/plan`, `/merchant/customers`, `/merchant/scoreboard`, `/merchant/qr`, `/merchant/enter`) built on mock data from `src/lib/mock/` via `src/lib/data.ts`, with the `"SAMPLE UI FIXTURE — not real data"` ribbon. Ready for Checkpoint 1 review.
-    - Phases 2–7: not started
-    - Supabase project, GitHub repo, Vercel project (`docs/DEPLOY.md`): not set up (the user does this in the browser)
-    - Paytm gateway test keys: with a teammate, outcome unknown
-    - Event rules (pre-built code allowed? start time?): not confirmed
+- Phase 0 (scaffold + first deploy): not started
+- Phase 1 (UI on mock data + Checkpoint 1): Stitch export is in `design/stitch/stitch_phir_aana_shop_loyalty_web_app/` (tokens in `warm_paper_ink_street_loyalty/DESIGN.md`; `alexandria/` is ignored). Some Stitch screens contain text that breaks our rules ("verified", invented menu items); the list is in `prompts/ANTIGRAVITY_UI_PROMPT.md`. The UI-only build was handed to a teammate using Antigravity on branch `ui-phase1`. Waiting for their result, then review at Checkpoint 1. No backend yet.
+- Phases 2–7: not started
+- Supabase project, GitHub repo, Vercel project (`docs/DEPLOY.md`): not set up (the user does this in the browser)
+- Paytm gateway test keys: with a teammate, outcome unknown
+- Event rules (pre-built code allowed? start time?): not confirmed
 
-    ## Known unknowns (verify, do not assume)
+## Known unknowns (verify, do not assume)
 
-    - Whether a printed Paytm business/soundbox QR carries the same `pa` and `pn` fields as the personal-type QR we decoded.
-    - Whether the free LLM tier limits hold during the demo (see `docs/RESEARCH.md`); that is why rules mode and a cached plan exist.
-    - Camera access on the user's phone over the Vercel URL; test early (Phase 0 deploy check).
-    - Latency: set the Vercel function region next to the Supabase region (Vercel's default is Washington D.C.). Check that a Mumbai region is offered for both.
-    - Supabase Free projects pause after 1 week of inactivity (resume in the dashboard); Free limits are 500 MB database and 5 GB egress. Sourced 2026-11-28, see `docs/DEPLOY.md`.
-    - Vercel Hobby is fine for a demo (functions up to 300 s with Fluid compute, sourced); its non-commercial-use terms were not read: check them if this becomes a product.
-    - Row Level Security with no policies is Supabase's recommended default for tables the browser must not read; confirm in the Supabase docs when creating tables.
-    - Hindi and Marathi template quality: have the user read them.
-    - What Paytm's own merchant app already offers for repeat customers (not checked).
+- Whether a printed Paytm business/soundbox QR carries the same `pa` and `pn` fields as the personal-type QR we decoded.
+- Whether the free LLM tier limits hold during the demo (see `docs/RESEARCH.md`); that is why rules mode and a cached plan exist.
+- Camera access on the user's phone over the Vercel URL; test early (Phase 0 deploy check).
+- Latency: set the Vercel function region next to the Supabase region (Vercel's default is Washington D.C.). Check that a Mumbai region is offered for both.
+- Supabase Free projects pause after 1 week of inactivity (resume in the dashboard); Free limits are 500 MB database and 5 GB egress. Sourced 2026-11-28, see `docs/DEPLOY.md`.
+- Vercel Hobby is fine for a demo (functions up to 300 s with Fluid compute, sourced); its non-commercial-use terms were not read: check them if this becomes a product.
+- Row Level Security with no policies is Supabase's recommended default for tables the browser must not read; confirm in the Supabase docs when creating tables.
+- Hindi and Marathi template quality: have the user read them.
+- What Paytm's own merchant app already offers for repeat customers (not checked).
