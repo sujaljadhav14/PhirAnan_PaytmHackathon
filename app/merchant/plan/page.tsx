@@ -2,6 +2,7 @@
 import React, { useState, useEffect } from 'react'
 import { Sparkles, Lock } from 'lucide-react'
 import { Ribbon } from '@/src/components/Ribbon'
+import { PhirAanaLogo } from '@/src/components/PhirAanaLogo'
 import { MerchantTabBar, MerchantSideRail } from '@/src/components/MerchantNav'
 import { TraceTimeline } from '@/src/components/TraceTimeline'
 import { ProposalCard } from '@/src/components/ProposalCard'
@@ -89,9 +90,7 @@ export default function MerchantPlanPage() {
         <div className="flex flex-col px-4 pt-4 lg:px-8">
           {/* Top Bar */}
           <div className="flex items-center justify-between pb-3">
-            <span className="text-teal text-xs font-bold tracking-[2px] uppercase">
-              PHIR AANA
-            </span>
+            <PhirAanaLogo size="xs" />
             <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-surface-container-high text-ink text-xs font-medium border border-warmBorder">
               <span>{shop.name}</span>
             </div>

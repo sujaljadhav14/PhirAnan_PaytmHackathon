@@ -2,6 +2,7 @@
 import React, { useEffect, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import Link from 'next/link'
+import { PhirAanaLogo } from '@/src/components/PhirAanaLogo'
 
 export default function MerchantEnterPage() {
   const router = useRouter()
@@ -30,7 +31,9 @@ export default function MerchantEnterPage() {
     <main className="min-h-screen bg-paper flex flex-col items-center justify-center px-6">
       <div className="w-full max-w-sm bg-card border-2 border-warmBorder rounded-card p-6 text-center flex flex-col gap-4"
         style={{ boxShadow: '4px 4px 0px rgba(16, 26, 43, 0.08)' }}>
-        <span className="text-teal text-xs font-bold tracking-[2px] uppercase">PHIR AANA</span>
+        <div className="flex justify-center">
+          <PhirAanaLogo size="sm" />
+        </div>
         <h1 className="text-ink font-bold text-2xl">Open your shop</h1>
         <p className="text-muted text-sm">
           No shop token was found in this link. Create a new shop or open the sample dashboard.

@@ -3,6 +3,7 @@ import React, { useState } from 'react'
 import { useRouter } from 'next/navigation'
 import dynamic from 'next/dynamic'
 import { CameraScanner } from '@/src/components/CameraScanner'
+import { PhirAanaLogo } from '@/src/components/PhirAanaLogo'
 import { PrimaryButton, SecondaryButton } from '@/src/components/Button'
 import type { ParsedUpiQr } from '@/src/lib/qr'
 import { parseUpiQr } from '@/src/lib/qr'
@@ -96,8 +97,8 @@ export default function MerchantNewPage() {
         <div className="flex flex-col px-6 pt-7 pb-6 gap-5">
           {/* Header */}
           <div>
-            <span className="text-teal text-xs font-bold tracking-[2px] uppercase">PHIR AANA</span>
-            <h1 className="text-ink font-bold text-[28px] leading-[36px] tracking-tight mt-1">
+            <PhirAanaLogo size="xs" />
+            <h1 className="text-ink font-bold text-[28px] leading-[36px] tracking-tight mt-2">
               Check your shop details
             </h1>
             {scanned && (
@@ -221,8 +222,8 @@ export default function MerchantNewPage() {
       <div className="flex flex-col px-4 pt-6 pb-6 gap-5 flex-1 justify-between">
         {/* Header */}
         <div>
-          <span className="text-teal text-xs font-bold tracking-[2px] uppercase block">PHIR AANA</span>
-          <h1 className="text-ink font-bold text-[28px] leading-[36px] tracking-tight mt-1">
+          <PhirAanaLogo size="xs" />
+          <h1 className="text-ink font-bold text-[28px] leading-[36px] tracking-tight mt-2">
             Scan your Paytm QR
           </h1>
           <p className="text-muted text-sm leading-snug mt-1">
@@ -311,7 +312,7 @@ function ReadyStep({ shopName, onDashboard }: { shopName: string; onDashboard: (
 
   return (
     <main className="min-h-screen bg-paper flex flex-col max-w-[480px] mx-auto px-4 pt-6 pb-6">
-      <span className="text-teal text-xs font-bold tracking-[2px] uppercase">PHIR AANA</span>
+      <PhirAanaLogo size="xs" />
       <div
         className="relative bg-card border-2 border-warmBorder rounded-card p-6 flex flex-col items-center text-center my-4"
         style={{ boxShadow: '4px 4px 0px rgba(16, 26, 43, 0.08)' }}

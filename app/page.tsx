@@ -1,69 +1,74 @@
 import Link from 'next/link'
+import { LandingNav } from '@/src/components/landing/LandingNav'
+import { HeroMapVisual } from '@/src/components/landing/HeroMapVisual'
+import { TwoJourneysSection } from '@/src/components/landing/TwoJourneysSection'
+import { HowItWorksSection } from '@/src/components/landing/HowItWorksSection'
+import { LocalQuestSection } from '@/src/components/landing/LocalQuestSection'
+import { MerchantsSection } from '@/src/components/landing/MerchantsSection'
+import { FinalCtaFooter } from '@/src/components/landing/FinalCtaFooter'
 
 export default function Home() {
   return (
-    <main className="min-h-screen bg-paper flex flex-col items-center justify-center px-6">
-      <div className="w-full max-w-sm flex flex-col gap-6">
-        {/* Brand */}
-        <div className="text-center mb-2">
-          <span className="text-teal text-xs font-bold tracking-[2px] uppercase block">PHIR AANA</span>
-          <h1 className="text-ink font-bold text-[34px] leading-[42px] tracking-tight mt-2">
-            Come again.
-          </h1>
-          <p className="text-muted text-[15px] leading-snug mt-2">
-            Collect stamps from your favourite local shops. <br />
-            Get rewarded for coming back.
-          </p>
-        </div>
+    <div className="min-h-screen bg-alex-surface text-alex-ink font-inter overflow-x-hidden">
+      <LandingNav />
 
-        {/* Customer CTA */}
-        <div
-          className="bg-card border-2 border-warmBorder rounded-card p-5 flex flex-col gap-3"
-          style={{ boxShadow: '4px 4px 0px rgba(16, 26, 43, 0.08)' }}
-        >
-          <div>
-            <span className="text-teal text-xs font-bold tracking-[2px] uppercase">FOR CUSTOMERS</span>
-            <p className="text-ink font-bold text-base mt-1">Just paid at a local shop?</p>
-            <p className="text-muted text-sm mt-0.5">Scan the shop&apos;s Phir Aana QR code to collect your stamp.</p>
+      <main>
+        {/* SECTION 1: HERO / FIRST SCREEN */}
+        <section className="bg-alex-surface pt-12 pb-20 md:pt-20 md:pb-28">
+          <div className="max-w-[1180px] mx-auto px-6 md:px-10 grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-10 items-center">
+            {/* Editorial Copy Column */}
+            <div className="lg:col-span-6">
+              <span className="font-publicSans text-xs font-bold tracking-[0.24em] uppercase text-alex-gold block mb-5">
+                PHIR AANA
+              </span>
+              <h1 className="font-serif text-[44px] leading-[50px] sm:text-[56px] sm:leading-[62px] lg:text-[64px] lg:leading-[70px] font-semibold text-alex-ink tracking-tight mb-4">
+                Come again.
+              </h1>
+              <p className="font-serif text-xl sm:text-2xl leading-snug text-alex-ink/90 mb-4">
+                Your neighbourhood has more to discover.
+              </p>
+              <p className="font-inter text-base sm:text-lg leading-relaxed text-alex-muted max-w-lg mb-8">
+                Discover local shops, collect experiences and make every neighbourhood visit count.
+              </p>
+
+              <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3.5">
+                <Link
+                  href="/lane"
+                  className="px-7 py-4 rounded-lg font-inter text-sm font-semibold text-alex-ink bg-gradient-to-br from-alex-primary to-alex-primary-container hover:opacity-95 transition-opacity min-h-[48px] flex items-center justify-center"
+                >
+                  Explore your neighbourhood
+                </Link>
+                <Link
+                  href="/merchant/new"
+                  className="px-7 py-4 rounded-lg font-inter text-sm font-semibold text-alex-ink bg-alex-surface-high hover:bg-alex-surface-dim transition-colors min-h-[48px] flex items-center justify-center"
+                >
+                  I&apos;m a shop owner
+                </Link>
+              </div>
+            </div>
+
+            {/* Product-Inspired Visual Column */}
+            <div className="lg:col-span-6">
+              <HeroMapVisual />
+            </div>
           </div>
-          <Link
-            href="/j/SHARMA"
-            className="h-12 bg-paper border-2 border-warmBorder rounded-btn flex items-center justify-center font-bold text-sm text-ink hover:bg-warmBorder/20 transition-colors"
-          >
-            See a sample shop →
-          </Link>
-        </div>
+        </section>
 
-        {/* Merchant CTA */}
-        <div
-          className="bg-ink border-2 border-ink rounded-card p-5 flex flex-col gap-3"
-          style={{ boxShadow: '4px 4px 0px rgba(16, 26, 43, 0.15)' }}
-        >
-          <div>
-            <span className="text-amber text-xs font-bold tracking-[2px] uppercase">FOR SHOP OWNERS</span>
-            <p className="text-card font-bold text-base mt-1">Grow your regulars.</p>
-            <p className="text-card/70 text-sm mt-0.5">Set up in 2 minutes. No app. No fees.</p>
-          </div>
-          <Link
-            href="/merchant/new"
-            className="h-12 bg-amber border-2 border-amber rounded-btn flex items-center justify-center font-bold text-sm text-ink hover:bg-amber/90 transition-colors"
-            style={{ boxShadow: '2px 2px 0px rgba(16, 26, 43, 0.15)' }}
-          >
-            Set up my shop →
-          </Link>
-          <Link
-            href="/merchant"
-            className="text-center text-card/60 text-sm underline"
-          >
-            Open my dashboard
-          </Link>
-        </div>
+        {/* SECTION 2: TWO DISTINCT JOURNEYS */}
+        <TwoJourneysSection />
 
-        {/* Footer */}
-        <p className="text-center text-muted text-xs">
-          Concept prototype, not affiliated with Paytm.
-        </p>
-      </div>
-    </main>
+        {/* SECTION 3: HOW PHIR AANA WORKS */}
+        <HowItWorksSection />
+
+        {/* SECTION 4: THE LOCAL QUEST CONCEPT */}
+        <LocalQuestSection />
+
+        {/* SECTION 5: FOR LOCAL MERCHANTS */}
+        <MerchantsSection />
+
+        {/* SECTION 6: FINAL CTA & FOOTER */}
+        <FinalCtaFooter />
+      </main>
+    </div>
   )
 }

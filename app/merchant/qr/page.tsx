@@ -2,6 +2,7 @@
 import React, { useEffect, useState } from 'react'
 import { Printer, Coffee, UserPlus } from 'lucide-react'
 import { Ribbon } from '@/src/components/Ribbon'
+import { PhirAanaLogo } from '@/src/components/PhirAanaLogo'
 import { getDashboardData } from '@/src/lib/data'
 
 export default function MerchantQrPage() {
@@ -33,9 +34,9 @@ export default function MerchantQrPage() {
           className="w-full bg-card border-2 border-warmBorder rounded-[24px] p-8 flex flex-col items-center text-center"
           style={{ boxShadow: '6px 6px 0px rgba(16, 26, 43, 0.14)' }}
         >
-          <span className="text-teal text-xs font-bold tracking-[2px] uppercase mb-4">
-            PHIR AANA
-          </span>
+          <div className="mb-4">
+            <PhirAanaLogo size="sm" />
+          </div>
 
           <div className="p-3 bg-card border-2 border-ink rounded-xl mb-5">
             {qrDataUrl ? (

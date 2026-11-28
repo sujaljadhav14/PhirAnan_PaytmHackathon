@@ -2,6 +2,7 @@
 import React from 'react'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
+import { PhirAanaLogo } from './PhirAanaLogo'
 
 const TABS = [
   {
@@ -89,8 +90,8 @@ export function MerchantSideRail({ children }: MerchantRailProps) {
     <aside className="hidden lg:flex flex-col w-56 shrink-0 bg-card border-r-2 border-warmBorder min-h-screen pt-8 px-4">
       {/* Brand */}
       <div className="mb-8">
-        <span className="label-tracked text-teal text-xs font-bold tracking-[2px] uppercase">PHIR AANA</span>
-        <h2 className="text-ink font-bold text-lg mt-1">Sharma Tea Stall</h2>
+        <PhirAanaLogo size="sm" />
+        <h2 className="text-ink font-bold text-lg mt-2">Sharma Tea Stall</h2>
       </div>
 
       <nav className="flex flex-col gap-1">

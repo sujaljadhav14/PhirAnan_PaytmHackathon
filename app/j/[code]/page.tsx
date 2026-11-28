@@ -6,6 +6,7 @@ import { ShopAvatar } from '@/src/components/ShopAvatar'
 import { PhoneInput, ConsentCheckbox, LanguageChips } from '@/src/components/FormElements'
 import { PrimaryButton } from '@/src/components/Button'
 import { StampBadge } from '@/src/components/StampBadge'
+import { PhirAanaLogo } from '@/src/components/PhirAanaLogo'
 import { LoadingSkeleton, ErrorState } from '@/src/components/States'
 import { getShopByCode, getMockJoinResult } from '@/src/lib/data'
 import { maskPhone } from '@/src/lib/wa'
@@ -146,7 +147,7 @@ export default function JoinPage() {
         <div className="flex flex-col gap-3">
           {/* Brand header */}
           <header>
-            <span className="text-teal text-xs font-bold tracking-[2px] uppercase block">PHIR AANA</span>
+            <PhirAanaLogo size="xs" />
           </header>
           {/* Shop identity */}
           <section className="flex items-center gap-3.5 mt-0.5">
