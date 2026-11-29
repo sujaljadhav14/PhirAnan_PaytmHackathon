@@ -50,9 +50,9 @@ Hours are my rough estimates for one coder (Claude Code) plus the user testing o
 - [x] Tools, guardrails, templates, trace builder; **rules mode first** and the Plan screen working with it
 - [x] Provider adapter (`llm.ts`) with timeout; **single mode**; then **loop mode** with `submit_plan`; `maxDuration` set on the agent route (tested with a fake LLM; no real key yet)
 - [x] Fallback chain and honest `fallback_used` banner; cached last plan per shop (in `agent_runs`)
-- [ ] Smoke tests per `docs/AGENT.md` §10 (done, fake LLM); try the same prompt on two models and give the user the Hindi/Marathi output to read (waits for a key)
-- [ ] **Checkpoint 3**
-- [ ] Fallback if tool calling is unreliable: ship single mode as the AI step, label it an AI step in a workflow, keep the trace
+- [ ] Smoke tests per `docs/AGENT.md` §10 (done, 35 pass); live with Groq gpt-oss-120b (done, single and loop); try a second model and have a native speaker read the Hindi/Marathi output (open)
+- [x] **Checkpoint 3** (rules, single and loop all run; single is the demo default)
+- [x] Fallback if tool calling is unreliable: ship single mode as the AI step, label it an AI step in a workflow, keep the trace (chosen for the demo)
 
 ## Phase 6 — Scoreboard and neighbours (about 1 h)
 - [x] Scoreboard with honest labels and the minimum-messages rule

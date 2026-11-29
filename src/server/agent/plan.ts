@@ -184,6 +184,20 @@ const PHONE_RE = /\d{7,}/
 const EMOJI_RE = /\p{Extended_Pictographic}/u
 const MONEY_RE = /(₹|\brs\.?\s*\d|\d+\s*%|\bpercent\b|\bdiscount\b|\b\d+\s*off\b)/i
 const RAIN_RE = /\b(rain|raining|baarish|barish|paus)\b/i
+// Common Roman Hindi / Marathi words that do not occur in English messages.
+const ROMAN_INDIC_WORDS = new Set([
+  'aaj', 'aap', 'aapka', 'aapke', 'aapki', 'hai', 'hain', 'hamara', 'hamari', 'hamare', 'mein', 'lijiye', 'kariye', 'aaiye',
+  'ji', 'baje', 'din', 'ho', 'gaye', 'tumhi', 'tumchi', 'aahe', 'ya', 'zale', 'madhe', 'kadun', 'aamhi', 'aamche', 'sathi',
+])
+const ROMAN_INDIC_MIN_WORDS = 2
+// Reward / freebie words in English and Roman Hindi / Marathi.
+const REWARD_WORDS_RE = /\b(free|reward|gift|muft|mufat|inaam|inam|bakshish|one more visit|next visit|ek aur|agl[ai] visit|punha ekda)\b/i
+/** True if the message repeats the distinctive part of the shop's reward text (e.g. "cutting chai"). */
+function mentionsRewardText(s: string, rewardText: string): boolean {
+  const key = rewardText.toLowerCase().replace(/\b(free|on|the|\d+(st|nd|rd|th)?|visit|stamp|after|a|an)\b/g, ' ').replace(/\s+/g, ' ').trim()
+  // One word ("chai") is too common in a tea shop's messages; match only a multi-word key.
+  return key.split(' ').length >= 2 && s.toLowerCase().includes(key)
+}
 const URGENCY_RE = /\b(only \d+ left|last chance|hurry|limited time)\b/i
 
 function numbersIn(s: string): string[] {
@@ -237,8 +251,23 @@ function messageProblem(d: DraftProposal, c: Candidate, ctx: AgentContext, neigh
   const text = d.message_text ?? ''
   const gloss = d.english_gloss ?? ''
   if (!text.trim() || !gloss.trim()) return 'empty message'
+  // Our own template (rules mode) is trusted text written by code.
+  const t = templateFor(d.kind, c, ctx, neighbour)
+  if (text === t.text && gloss === t.gloss) return null
   if (d.message_lang !== c.language) return `language ${d.message_lang ?? '?'} is not the customer's (${c.language})`
+  if (!config.agent.llmLanguages.includes(c.language)) return `${c.language} uses the reviewed template`
+  // An English customer must get English: catch Roman Hindi / Marathi labelled "en".
+  // (Hindi vs Marathi in Roman script cannot be told apart reliably: a native speaker reviews those.)
+  if (c.language === 'en') {
+    const words = new Set((text.toLowerCase().match(/[a-z]+/g) ?? []).filter((w) => ROMAN_INDIC_WORDS.has(w)))
+    if (words.size >= ROMAN_INDIC_MIN_WORDS) return 'not written in English'
+  }
   if (text.length > config.agent.messageMaxChars) return 'message too long'
+  // The reward may be mentioned only when the customer is one stamp away: otherwise a
+  // message like "one more visit and you get free chai" is a false promise.
+  if (c.stamps_to_reward !== 1 && (REWARD_WORDS_RE.test(text) || REWARD_WORDS_RE.test(gloss) || mentionsRewardText(text + ' ' + gloss, ctx.shop.rewardText))) {
+    return `mentions the reward but ${c.stamps_to_reward} stamps are still needed`
+  }
   for (const s of [text, gloss]) {
     if (URL_RE.test(s)) return 'contains a link (code adds links)'
     if (PHONE_RE.test(s)) return 'contains a phone number'

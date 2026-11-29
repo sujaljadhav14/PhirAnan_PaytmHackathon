@@ -33,7 +33,7 @@ function systemPrompt(ctx: AgentContext, n: number): string {
     `You may only use data returned by tools. Propose at most ${n} messages, each for a different customer from list_candidates.`,
     `For each, give kind (winback | slow_hour | neighbour | special), message_text in the customer's language (en = English, hi = Roman Hindi, mr = Roman Marathi; short, warm, one reason), message_lang, english_gloss, and used_facts listing the exact facts you relied on (fact names: last_visit_days, visits, rain, special, reward, distance_m).`,
     `For a neighbour message set neighbour_shop_id from neighbour_shops and prefer complementary shops.`,
-    `No discounts or prices that are not in the shop's reward or today's special. No links, phone numbers or emoji: code adds the shop link and a stop link. Do not invent prices, offers, names or numbers. Mention rain only if get_weather says rain_mention_allowed is true.`,
+    `No discounts or prices that are not in the shop's reward or today's special. No links, phone numbers or emoji: code adds the shop link and a stop link. Do not invent prices, offers, names or numbers. State only facts that a tool returned (visits, days since the last visit, the quiet window, rain, today's special, the reward, a neighbour's name, distance and reward): no products, menu items, new flavours, events or news unless they are in todays_special. Mention rain only if get_weather says rain_mention_allowed is true. Mention the shop's reward only for a customer whose stamps_to_reward is 1; never promise a reward to anyone else.`,
     `If there is nothing good to send, return an empty plan.`,
     `Output JSON only: {"proposals":[{"customer_id":1,"kind":"winback","neighbour_shop_id":null,"message_text":"...","message_lang":"hi","english_gloss":"...","used_facts":[{"fact":"last_visit_days","value":11}]}]}`,
   ].join('\n')
@@ -63,7 +63,7 @@ async function singleMode(llm: LlmClient, ctx: AgentContext, n: number, trace: T
   const user = `Tool results (gathered by code):\n${JSON.stringify(contextBlob(ctx))}`
   for (let attempt = 1; attempt <= 2; attempt++) {
     const t0 = Date.now()
-    const turn = await llm.chat(systemPrompt(ctx, n), [{ role: 'user', text: user }])
+    const turn = await llm.chat(systemPrompt(ctx, n), [{ role: 'user', text: user }], undefined, { json: true })
     const drafts = toDrafts(extractJson(turn.text))
     if (drafts) {
       trace.add('llm', 'draft', `${llm.provider}/${llm.model} drafted ${drafts.length} message${drafts.length === 1 ? '' : 's'} in ${Date.now() - t0} ms`)
@@ -117,7 +117,7 @@ const LOOP_TOOLS: ToolSpec[] = [
 /** loop: the LLM calls tools (max agent.max_tool_calls) and ends with submit_plan. */
 async function loopMode(db: Db, llm: LlmClient, ctx: AgentContext, n: number, trace: Trace): Promise<DraftProposal[]> {
   const blob = contextBlob(ctx)
-  const messages: NeutralMessage[] = [{ role: 'user', text: 'Make today’s plan. Use the tools, then call submit_plan.' }]
+  const messages: NeutralMessage[] = [{ role: 'user', text: 'Make today’s plan. Use the tools (you may call several in one reply), then call submit_plan.' }]
   let calls = 0
   const t0 = Date.now()
   while (calls < config.agent.maxToolCalls) {

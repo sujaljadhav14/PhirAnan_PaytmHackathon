@@ -145,6 +145,30 @@ describe('LLM modes with guardrails', () => {
     expect(rahul.message_text.startsWith('Hi Rahul, come for chai today!')).toBe(true)
   })
 
+  it('a reward promise is allowed only for a customer one stamp away', async () => {
+    const { shop, ids } = await scenario() // reward after 5; Priya has 4 stamps, Rahul 2
+    const reply = {
+      proposals: [
+        { customer_id: ids.A, kind: 'winback', message_text: 'Priya ji, ek aur visit aur free chai!', message_lang: 'hi', english_gloss: 'Priya, one more visit and free chai!' },
+        { customer_id: ids.B, kind: 'winback', message_text: 'Rahul, one more visit and your chai is free!', message_lang: 'en', english_gloss: 'Rahul, one more visit and your chai is free!' },
+      ],
+    }
+    const r = await runAgent(db, shop, { mode: 'single', baseUrl: BASE, now: NOW, llm: fakeLlm([{ text: JSON.stringify(reply), calls: [] }]) })
+    const priya = r.proposals.find((p) => p.customer_label === 'Priya')!
+    const rahul = r.proposals.find((p) => p.customer_label === 'Rahul')!
+    expect(priya.message_text.startsWith('Priya ji, ek aur visit aur free chai!')).toBe(true)
+    expect(rahul.message_text).not.toContain('free')
+    expect(r.run.trace.find((s) => s.name === 'guardrails')!.summary).toContain('3 stamps are still needed')
+  })
+
+  it('an English customer never gets a Hindi message labelled English', async () => {
+    const { shop, ids } = await scenario() // Rahul's language is en
+    const reply = { proposals: [{ customer_id: ids.B, kind: 'slow_hour', message_text: 'Rahul, aaj hamare stall par chai lijiye!', message_lang: 'en', english_gloss: 'Rahul, have tea at our stall today!' }] }
+    const r = await runAgent(db, shop, { mode: 'single', baseUrl: BASE, now: NOW, llm: fakeLlm([{ text: JSON.stringify(reply), calls: [] }]) })
+    expect(r.proposals[0].message_text.startsWith('Hi Rahul!')).toBe(true)
+    expect(r.run.trace.find((s) => s.name === 'guardrails')!.summary).toContain('not written in English')
+  })
+
   it('loop: calls tools, then submit_plan', async () => {
     const { shop, ids } = await scenario()
     const llm = fakeLlm([

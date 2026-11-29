@@ -49,6 +49,7 @@ export interface Candidate {
   last_visit_days: number
   usual_hour: number | null
   usual_weekday: string | null
+  stamps_to_reward: number // stamps still needed for the shop's reward (from reward_after)
 }
 
 /** Customers with ACTIVE consent at this shop and no message in the cooldown window. */
@@ -99,6 +100,7 @@ export async function listCandidates(db: Db, shop: ShopRow, now: Date) {
       last_visit_days: daysBetween(last, now),
       usual_hour: mode(hd.map((x) => x.hour)),
       usual_weekday: wd === null ? null : WEEKDAYS[wd],
+      stamps_to_reward: shop.rewardAfter - (e.at.length % shop.rewardAfter),
     }
   })
   candidates.sort((a, b) => b.visits * 2 + b.last_visit_days / 3 - (a.visits * 2 + a.last_visit_days / 3))
