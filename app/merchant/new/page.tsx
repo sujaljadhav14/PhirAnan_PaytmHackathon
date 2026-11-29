@@ -8,6 +8,7 @@ import { CameraScanner } from '@/src/components/CameraScanner'
 import { PhirAanaLogo } from '@/src/components/PhirAanaLogo'
 import { PrimaryButton } from '@/src/components/Button'
 import { JoinQr } from '@/src/components/JoinQr'
+import { MerchantSignIn } from '@/src/components/MerchantSignIn'
 import type { ParsedUpiQr } from '@/src/lib/qr'
 import { parseUpiQr, maskUpiId, isValidUpiId } from '@/src/lib/qr'
 import { api, tokens } from '@/src/lib/api'
@@ -19,7 +20,7 @@ const LocationPicker = dynamic(() => import('@/src/components/LocationPicker').t
   loading: () => <div className="w-full h-44 rounded-card bg-mapBlock/40 animate-pulse" />,
 })
 
-type Step = 'scan' | 'details' | 'ready'
+type Step = 'scan' | 'existing' | 'details' | 'ready'
 
 interface ShopForm {
   name: string
@@ -51,10 +52,22 @@ export default function MerchantNewPage() {
   const [createError, setCreateError] = useState<string | null>(null)
   const [created, setCreated] = useState<{ joinUrl: string; merchantToken: string; shopName: string } | null>(null)
 
-  const handleScanned = (result: ParsedUpiQr) => {
+  const [checkingQr, setCheckingQr] = useState(false)
+
+  // After a scan (camera, photo or typed): if this QR already has a shop, offer to open
+  // it with the WhatsApp number instead of creating a second one.
+  const handleScanned = async (result: ParsedUpiQr) => {
     setScanned(result)
     setForm(f => ({ ...f, name: result.pn }))
-    setStep('details')
+    setCheckingQr(true)
+    try {
+      const r = await api.lookupShop({ upi_id: result.pa })
+      setStep(r.registered ? 'existing' : 'details')
+    } catch {
+      setStep('details') // lookup is a convenience; creating still works
+    } finally {
+      setCheckingQr(false)
+    }
   }
 
   const handleUpload = () => {
@@ -110,8 +123,8 @@ export default function MerchantNewPage() {
       setCreateError('Set your shop location first.')
       return
     }
-    if (form.whatsappPhone && !/^[6-9]\d{9}$/.test(form.whatsappPhone)) {
-      setCreateError('Enter a valid 10-digit WhatsApp number, or leave it empty.')
+    if (!/^[6-9]\d{9}$/.test(form.whatsappPhone)) {
+      setCreateError('Enter a valid 10-digit WhatsApp number. You will use it to open your shop on another phone or laptop.')
       return
     }
     setCreateError(null)
@@ -126,7 +139,7 @@ export default function MerchantNewPage() {
         lon: location.lon,
         reward_text: form.rewardText.trim(),
         reward_after: form.rewardAfter,
-        whatsapp_phone: form.whatsappPhone || undefined,
+        whatsapp_phone: form.whatsappPhone,
         lane_opt_in: form.laneOptIn,
       })
       tokens.setMerchant(res.merchant_token)
@@ -147,6 +160,26 @@ export default function MerchantNewPage() {
         merchantToken={created.merchantToken}
         onDashboard={() => router.push('/merchant')}
       />
+    )
+  }
+
+  if (step === 'existing' && scanned) {
+    return (
+      <main className="min-h-screen bg-paper flex flex-col max-w-[480px] mx-auto">
+        <div className="flex flex-col px-6 pt-7 pb-6 gap-5">
+          <div>
+            <PhirAanaLogo size="xs" />
+            <h1 className="text-ink font-bold text-[28px] leading-[36px] tracking-tight mt-2">Welcome back</h1>
+            <p className="text-muted text-sm mt-1">
+              This QR ({scanned.maskedPa}) already has a shop on Phir Aana. Type its WhatsApp number to open your dashboard.
+            </p>
+          </div>
+          <MerchantSignIn upiId={scanned.pa} onCreateNew={() => setStep('details')} />
+          <button onClick={() => { setScanned(null); setStep('scan') }} className="text-muted text-sm underline text-center min-h-[40px]">
+            Scan a different QR
+          </button>
+        </div>
+      </main>
     )
   }
 
@@ -213,7 +246,7 @@ export default function MerchantNewPage() {
 
             {/* WhatsApp number */}
             <div>
-              <label className="text-muted text-xs font-medium block mb-1">WhatsApp number</label>
+              <label className="text-muted text-xs font-medium block mb-1">WhatsApp number (you open your shop with it later)</label>
               <div className="flex items-center bg-card border-2 border-warmBorder rounded-card px-4 h-14 gap-2">
                 <span className="text-ink font-bold">+91</span>
                 <input
@@ -274,14 +307,14 @@ export default function MerchantNewPage() {
           </div>
 
           <p className="text-muted text-xs -mb-2">
-            Your WhatsApp number is used only for the &ldquo;Message the shop&rdquo; button on your customers&apos; shop card.
+            Your WhatsApp number opens your shop on another phone or laptop, and powers the &ldquo;Message the shop&rdquo; button on your customers&apos; shop card.
           </p>
           {createError && (
             <p className="text-danger text-sm" role="alert">
               {createError}
             </p>
           )}
-          <PrimaryButton onClick={handleCreate} disabled={!form.name.trim() || !form.rewardText.trim() || !location || isCreating}>
+          <PrimaryButton onClick={handleCreate} disabled={!form.name.trim() || !form.rewardText.trim() || !location || form.whatsappPhone.length !== 10 || isCreating}>
             {isCreating ? 'Creating…' : 'Create my shop'}
           </PrimaryButton>
         </div>
@@ -303,6 +336,12 @@ export default function MerchantNewPage() {
             Hold your shop&apos;s payment QR inside the frame. We only read your shop name and UPI ID.
           </p>
         </div>
+
+        {checkingQr && (
+          <p className="text-teal text-sm font-bold" role="status">
+            Checking your QR…
+          </p>
+        )}
 
         {/* Camera or manual */}
         {useManual ? (
@@ -328,14 +367,12 @@ export default function MerchantNewPage() {
             <PrimaryButton
               onClick={() => {
                 if (isValidUpiId(manualPa) && manualPn.trim()) {
-                  setScanned({ pa: manualPa.trim(), pn: manualPn.trim(), maskedPa: maskUpiId(manualPa.trim()) })
-                  setForm(f => ({ ...f, name: manualPn }))
-                  setStep('details')
+                  handleScanned({ pa: manualPa.trim(), pn: manualPn.trim(), maskedPa: maskUpiId(manualPa.trim()) })
                 }
               }}
-              disabled={!isValidUpiId(manualPa) || !manualPn.trim()}
+              disabled={!isValidUpiId(manualPa) || !manualPn.trim() || checkingQr}
             >
-              Continue
+              {checkingQr ? 'Checking…' : 'Continue'}
             </PrimaryButton>
             <button onClick={() => setUseManual(false)} className="text-muted text-sm underline text-center">
               Try camera scan instead

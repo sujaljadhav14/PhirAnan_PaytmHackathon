@@ -81,6 +81,10 @@ export interface OnboardResponse {
   join_url: string
 }
 
+export type LoginResponse =
+  | { status: 'ok'; merchant_token: string; shop: MerchantShop }
+  | { status: 'choose'; shops: { code: string; name: string; created_at: string }[] }
+
 export interface DashboardResponse {
   shop: MerchantShop
   today: { stamps: number; new_customers: number; repeat_customers: number }
@@ -260,6 +264,8 @@ export const api = {
   undoStop: (token: string) => request<{ ok: true; shop_name: string }>('DELETE', `/stop/${encodeURIComponent(token)}`),
 
   onboard: (body: OnboardRequest) => request<OnboardResponse>('POST', '/merchant/onboard', { body }),
+  lookupShop: (body: { upi_id: string }) => request<{ registered: boolean; can_sign_in: boolean }>('POST', '/merchant/lookup', { body }),
+  login: (body: { phone: string; upi_id?: string; shop_code?: string }) => request<LoginResponse>('POST', '/merchant/login', { body }),
   me: () => request<MerchantShop>('GET', '/merchant/me', { auth: 'merchant' }),
   updateShop: (body: Partial<{ name: string; category: string; reward_text: string; reward_after: number; whatsapp_phone: string; lane_opt_in: boolean }>) =>
     request<MerchantShop>('PATCH', '/merchant/me', { body, auth: 'merchant' }),

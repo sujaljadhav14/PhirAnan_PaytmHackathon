@@ -197,6 +197,20 @@ export const weatherCache = pgTable('weather_cache', {
   payload: jsonb('payload').notNull(),
 }).enableRLS()
 
+// Extra merchant sign-ins (WhatsApp number on another device). The shop's first token
+// stays in shops.merchant_token_hash; each later sign-in adds a row here so signing in
+// on a laptop does not sign the phone out. Only SHA-256 hashes are stored.
+export const merchantSessions = pgTable(
+  'merchant_sessions',
+  {
+    id: serial('id').primaryKey(),
+    shopId: integer('shop_id').notNull().references(() => shops.id, { onDelete: 'cascade' }),
+    tokenHash: text('token_hash').notNull(),
+    createdAt: createdAt(),
+  },
+  (t) => [uniqueIndex('merchant_sessions_token_uq').on(t.tokenHash), index('merchant_sessions_shop_idx').on(t.shopId)]
+).enableRLS()
+
 export const schema = {
   lanes,
   shops,
@@ -209,4 +223,5 @@ export const schema = {
   quests,
   rewards,
   weatherCache,
+  merchantSessions,
 }
