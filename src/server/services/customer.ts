@@ -131,10 +131,10 @@ export async function passport(db: Db, customerId: number, now: Date = new Date(
   const ids = laneShops.map((s) => s.id)
   const stats = ids.length
     ? await db
-        .select({ shopId: visits.shopId, n: count(), last: max(visits.visitedAt) })
-        .from(visits)
-        .where(and(eq(visits.customerId, customerId), inArray(visits.shopId, ids)))
-        .groupBy(visits.shopId)
+      .select({ shopId: visits.shopId, n: count(), last: max(visits.visitedAt) })
+      .from(visits)
+      .where(and(eq(visits.customerId, customerId), inArray(visits.shopId, ids)))
+      .groupBy(visits.shopId)
     : []
   const byShop = new Map(stats.map((s) => [s.shopId, s]))
 
