@@ -1,5 +1,6 @@
 'use client'
 import React, { useState } from 'react'
+import { Send } from 'lucide-react'
 import type { Proposal } from '@/src/lib/types'
 
 interface ProposalCardProps {
@@ -35,7 +36,7 @@ export function ProposalCard({ proposal, onSend, onSkip }: ProposalCardProps) {
 
   return (
     <div
-      className="w-full bg-card rounded-[18px] p-4 border-2 border-warmBorder relative"
+      className="w-full min-w-0 bg-card rounded-[18px] p-4 border-2 border-warmBorder relative"
       style={{ boxShadow: '4px 4px 0px rgba(16, 26, 43, 0.12)' }}
     >
       {/* Header: avatar + name + kind + send window */}
@@ -61,7 +62,7 @@ export function ProposalCard({ proposal, onSend, onSkip }: ProposalCardProps) {
 
       {/* Message bubble */}
       <div className="w-full bg-white rounded-[12px] p-3 border border-warmBorder mb-1" style={{ boxShadow: '0 1px 2px rgba(0,0,0,0.05)' }}>
-        <p className="text-[14px] text-ink font-medium leading-snug">{proposal.messageText}</p>
+        <p className="text-[14px] text-ink font-medium leading-snug whitespace-pre-line [overflow-wrap:anywhere]">{proposal.messageText}</p>
       </div>
 
       {/* English gloss */}
@@ -85,9 +86,7 @@ export function ProposalCard({ proposal, onSend, onSkip }: ProposalCardProps) {
           className="flex-1 h-11 rounded-[12px] bg-ink text-card font-bold text-[13px] flex items-center justify-center space-x-1.5 active:translate-x-[1px] active:translate-y-[1px] cursor-pointer"
           style={{ boxShadow: '2px 2px 0px rgba(16, 26, 43, 0.12)' }}
         >
-          <svg className="w-4 h-4 text-amber" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8" />
-          </svg>
+          <Send className="w-4 h-4 text-amber" aria-hidden="true" />
           <span>{proposal.status === 'opened' ? 'Opened · open again' : 'Send on WhatsApp'}</span>
         </button>
         {proposal.status !== 'opened' && <button
