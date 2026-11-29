@@ -1,5 +1,6 @@
 'use client'
 import React, { useRef, useEffect, useState, useCallback } from 'react'
+import jsQR from 'jsqr'
 import { parseUpiQr, type ParsedUpiQr } from '@/src/lib/qr'
 
 interface CameraScannerProps {
@@ -11,17 +12,31 @@ export function CameraScanner({ onScanned }: CameraScannerProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const [denied, setDenied] = useState(false)
   const [scanning, setScanning] = useState(false)
+  const [invalidQr, setInvalidQr] = useState(false)
+  const [attempt, setAttempt] = useState(0)
   const streamRef = useRef<MediaStream | null>(null)
   const rafRef = useRef<number>(0)
+  const scannedRef = useRef(false)
+  const mountedRef = useRef(true)
   const [laserY, setLaserY] = useState(60)
   const laserDir = useRef(1)
 
+  const stopCamera = useCallback(() => {
+    cancelAnimationFrame(rafRef.current)
+    rafRef.current = 0
+    if (streamRef.current) {
+      streamRef.current.getTracks().forEach((t) => t.stop())
+      streamRef.current = null
+    }
+  }, [])
+
   const scan = useCallback(() => {
+    if (!mountedRef.current || scannedRef.current) return
     if (!videoRef.current || !canvasRef.current) return
     const video = videoRef.current
     const canvas = canvasRef.current
-    const ctx = canvas.getContext('2d')
-    if (!ctx || video.readyState !== video.HAVE_ENOUGH_DATA) {
+    const ctx = canvas.getContext('2d', { willReadFrequently: true })
+    if (!ctx || video.readyState !== video.HAVE_ENOUGH_DATA || video.videoWidth === 0 || video.videoHeight === 0) {
       rafRef.current = requestAnimationFrame(scan)
       return
     }
@@ -29,57 +44,74 @@ export function CameraScanner({ onScanned }: CameraScannerProps) {
     canvas.width = video.videoWidth
     canvas.height = video.videoHeight
     ctx.drawImage(video, 0, 0)
-    const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height)
 
     // Animate laser
-    setLaserY(prev => {
+    setLaserY((prev) => {
       const next = prev + laserDir.current * 1.2
       if (next > 85) laserDir.current = -1
       if (next < 15) laserDir.current = 1
       return next
     })
 
-    import('jsqr').then(({ default: jsQR }) => {
+    try {
+      const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height)
       const code = jsQR(imageData.data, imageData.width, imageData.height)
       if (code) {
         const parsed = parseUpiQr(code.data)
         if (parsed) {
-          // Stop scanning
-          cancelAnimationFrame(rafRef.current)
-          if (streamRef.current) {
-            streamRef.current.getTracks().forEach(t => t.stop())
-          }
+          scannedRef.current = true
+          stopCamera()
           onScanned(parsed)
           return
         }
+        setInvalidQr(true)
       }
+    } catch {
+      // Ignore transient frame decode errors and continue scanning
+    }
+
+    if (mountedRef.current && !scannedRef.current) {
       rafRef.current = requestAnimationFrame(scan)
-    })
-  }, [onScanned])
+    }
+  }, [onScanned, stopCamera])
 
   useEffect(() => {
+    mountedRef.current = true
+    scannedRef.current = false
+    setDenied(false)
+    setInvalidQr(false)
+
+    if (!navigator.mediaDevices?.getUserMedia) {
+      setDenied(true)
+      return
+    }
+
+    let cancelled = false
     navigator.mediaDevices
       .getUserMedia({ video: { facingMode: 'environment' } })
-      .then(stream => {
+      .then((stream) => {
+        if (cancelled || !mountedRef.current) {
+          stream.getTracks().forEach((t) => t.stop())
+          return
+        }
         streamRef.current = stream
         if (videoRef.current) {
           videoRef.current.srcObject = stream
-          videoRef.current.play()
+          videoRef.current.play().catch(() => {})
           setScanning(true)
           rafRef.current = requestAnimationFrame(scan)
         }
       })
       .catch(() => {
-        setDenied(true)
+        if (!cancelled && mountedRef.current) setDenied(true)
       })
 
     return () => {
-      cancelAnimationFrame(rafRef.current)
-      if (streamRef.current) {
-        streamRef.current.getTracks().forEach(t => t.stop())
-      }
+      cancelled = true
+      mountedRef.current = false
+      stopCamera()
     }
-  }, [scan])
+  }, [scan, stopCamera, attempt])
 
   if (denied) {
     return (
@@ -91,9 +123,16 @@ export function CameraScanner({ onScanned }: CameraScannerProps) {
           </svg>
         </div>
         <h3 className="font-bold text-ink text-base mb-1">Camera access needed</h3>
-        <p className="text-muted text-sm">
-          Allow camera access in your browser settings and reload this page, or use one of the options below.
+        <p className="text-muted text-sm mb-4">
+          Allow camera access in your browser settings and try again, or use one of the options below.
         </p>
+        <button
+          type="button"
+          onClick={() => setAttempt((a) => a + 1)}
+          className="px-4 py-2 rounded-btn border-2 border-ink bg-card text-ink text-sm font-bold min-h-[44px]"
+        >
+          Retry camera
+        </button>
       </div>
     )
   }
@@ -148,6 +187,11 @@ export function CameraScanner({ onScanned }: CameraScannerProps) {
           <div className="text-card text-sm font-medium animate-pulse">Starting camera…</div>
         )}
       </div>
+      {invalidQr && (
+        <p className="text-xs text-muted mt-2 text-center">
+          That QR is not a UPI payment QR. Point at your Paytm or UPI QR.
+        </p>
+      )}
     </div>
   )
 }

@@ -1,14 +1,14 @@
 import React from 'react'
 import { Coffee, Croissant, Citrus, Compass } from 'lucide-react'
-import { LANDING_LANE_NAME, LANDING_QUEST, LANDING_SHOPS } from '@/src/lib/mock/landing'
+import { LANDING_LANE_NAME, LANDING_SHOPS } from '@/src/lib/mock/landing'
 import { IllustrationTag } from './IllustrationTag'
 
-const ICONS = { sharma: Coffee, meena: Croissant, ravi: Citrus } as const
+const ICONS = { tea: Coffee, bakery: Croissant, juice: Citrus } as const
 // Positions on the drawn map (percent of the canvas)
 const SPOTS = {
-  sharma: 'top-[14%] left-[10%]',
-  meena: 'top-[38%] left-[42%]',
-  ravi: 'top-[26%] right-[8%]',
+  tea: 'top-[14%] left-[10%]',
+  bakery: 'top-[38%] left-[42%]',
+  juice: 'top-[26%] right-[8%]',
 } as const
 
 /** Hero drawing: a tilted paper map with three shops, a "you are here" dot and the quest. */
@@ -43,18 +43,18 @@ export function HeroMapVisual() {
         </div>
 
         {LANDING_SHOPS.map((s) => {
-          const Icon = ICONS[s.id as keyof typeof ICONS]
+          const Icon = ICONS[s.id]
           return (
-            <div key={s.id} className={`absolute ${SPOTS[s.id as keyof typeof SPOTS]} flex flex-col items-center`}>
+            <div key={s.id} className={`absolute ${SPOTS[s.id]} flex flex-col items-center`}>
               <div
                 className={`w-11 h-11 rounded-full flex items-center justify-center shadow-pin ${
-                  s.collected ? 'bg-amber border-[3px] border-card text-ink' : 'bg-card border-2 border-dashed border-dashedPin text-dashedPin'
+                  s.visited ? 'bg-amber border-[3px] border-card text-ink' : 'bg-card border-2 border-dashed border-dashedPin text-dashedPin'
                 }`}
               >
                 <Icon className="w-5 h-5" strokeWidth={2} />
               </div>
               <span className="mt-1.5 px-2.5 py-0.5 rounded-full bg-card text-[11px] font-bold text-ink whitespace-nowrap shadow-sm">
-                {s.collected ? s.short : `${s.short} · next`}
+                {s.visited ? s.label : `${s.label} · next`}
               </span>
             </div>
           )
@@ -73,14 +73,14 @@ export function HeroMapVisual() {
               <Compass className="w-4 h-4" />
             </div>
             <div className="min-w-0">
-              <p className="text-[10px] font-bold tracking-[2px] uppercase text-teal">This week&apos;s quest</p>
+              <p className="text-[10px] font-bold tracking-[2px] uppercase text-teal">Weekly lane quest</p>
               <p className="text-xs sm:text-[13px] font-medium text-ink truncate">
-                Visit {LANDING_QUEST.target - LANDING_QUEST.done} more shop to complete your lane
+                Collect stamps at nearby shops on your lane
               </p>
             </div>
           </div>
-          <div className="w-16 sm:w-20 h-2 rounded-full bg-mapBlock overflow-hidden shrink-0" aria-label={`${LANDING_QUEST.done} of ${LANDING_QUEST.target}`}>
-            <div className="h-full rounded-full bg-amber" style={{ width: `${(LANDING_QUEST.done / LANDING_QUEST.target) * 100}%` }} />
+          <div className="w-16 sm:w-20 h-2 rounded-full bg-mapBlock overflow-hidden shrink-0" aria-hidden="true">
+            <div className="h-full w-2/3 rounded-full bg-amber" />
           </div>
         </div>
       </div>
@@ -93,11 +93,11 @@ export function HeroMapVisual() {
             <span
               key={s.id}
               className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-chip text-xs font-bold border-2 ${
-                s.collected ? 'bg-card text-ink border-warmBorder' : 'bg-paper text-muted border-dashed border-dashedPin'
+                s.visited ? 'bg-card text-ink border-warmBorder' : 'bg-paper text-muted border-dashed border-dashedPin'
               }`}
             >
-              <span className={`w-1.5 h-1.5 rounded-full ${s.collected ? 'bg-amber' : 'bg-dashedPin'}`} />
-              {s.short}
+              <span className={`w-1.5 h-1.5 rounded-full ${s.visited ? 'bg-amber' : 'bg-dashedPin'}`} />
+              {s.label}
             </span>
           ))}
         </div>

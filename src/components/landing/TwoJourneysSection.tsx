@@ -1,7 +1,7 @@
 import React from 'react'
 import Link from 'next/link'
 import { MapPin, Stamp, Users, Sparkles, BarChart3, Lock } from 'lucide-react'
-import { LANDING_QUEST, LANDING_SHOPS } from '@/src/lib/mock/landing'
+import { LANDING_SHOPS } from '@/src/lib/mock/landing'
 import { IllustrationTag } from './IllustrationTag'
 
 const CARD = 'bg-card border-2 border-warmBorder rounded-card-lg p-7 sm:p-9 flex flex-col justify-between'
@@ -40,20 +40,20 @@ export function TwoJourneysSection() {
                       <MapPin className="w-3.5 h-3.5 text-teal" />
                       On your lane
                     </span>
-                    <span>{LANDING_SHOPS.length} shops</span>
+                    <span>Nearby shops</span>
                   </div>
                   <div className="grid grid-cols-3 gap-2">
                     {LANDING_SHOPS.map((s) => (
-                      <div key={s.id} className={`rounded-chip p-2.5 border-2 ${s.collected ? 'bg-paper border-warmBorder' : 'bg-paper border-dashed border-dashedPin'}`}>
+                      <div key={s.id} className={`rounded-chip p-2.5 border-2 ${s.visited ? 'bg-paper border-warmBorder' : 'bg-paper border-dashed border-dashedPin'}`}>
                         <div
                           className={`w-7 h-7 rounded-full flex items-center justify-center text-xs font-bold mb-1.5 ${
-                            s.collected ? 'bg-amber text-ink' : 'bg-card text-dashedPin border-2 border-dashed border-dashedPin'
+                            s.visited ? 'bg-amber text-ink' : 'bg-card text-dashedPin border-2 border-dashed border-dashedPin'
                           }`}
                         >
-                          {s.collected ? s.name[0] : '?'}
+                          {s.visited ? s.label[0] : '?'}
                         </div>
-                        <p className="text-[11px] font-bold text-ink truncate">{s.collected ? s.name : 'Not yet visited'}</p>
-                        <p className={`text-[10px] font-bold ${s.collected ? 'text-teal' : 'text-muted'}`}>{s.collected ? 'Stamped' : 'Find it'}</p>
+                        <p className="text-[11px] font-bold text-ink truncate">{s.visited ? s.label : 'Not yet visited'}</p>
+                        <p className={`text-[10px] font-bold ${s.visited ? 'text-teal' : 'text-muted'}`}>{s.visited ? 'Stamped' : 'Find it'}</p>
                       </div>
                     ))}
                   </div>
@@ -61,10 +61,10 @@ export function TwoJourneysSection() {
                 <div className="flex items-center justify-between gap-3">
                   <div className="flex items-center gap-2 min-w-0">
                     <Stamp className="w-4 h-4 text-teal shrink-0" />
-                    <span className="text-xs font-medium text-ink truncate">Collect 1 more stamp this week</span>
+                    <span className="text-xs font-medium text-ink truncate">Collect stamps across your lane</span>
                   </div>
-                  <div className="w-20 h-2 rounded-full bg-mapBlock overflow-hidden shrink-0">
-                    <div className="h-full rounded-full bg-amber" style={{ width: `${(LANDING_QUEST.done / LANDING_QUEST.target) * 100}%` }} />
+                  <div className="w-20 h-2 rounded-full bg-mapBlock overflow-hidden shrink-0" aria-hidden="true">
+                    <div className="h-full w-2/3 rounded-full bg-amber" />
                   </div>
                 </div>
               </div>
