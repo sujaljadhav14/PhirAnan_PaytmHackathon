@@ -20,7 +20,7 @@ Check: `Get-Command npm` shows `C:\Windows\system32\npm` with version `0.0.0.0`.
 Remove-Item C:\Windows\System32\npm
 ```
 
-After that, plain `npm` works everywhere. The commands below use `npm.cmd` so they work either way.
+After that, plain `npm` works everywhere. **Done on this laptop on 29 Nov 2026** (`npm -v` now prints 11.6.2), so `npm` and `npm.cmd` both work here. The commands below use `npm.cmd` so they also work on a machine that still has the problem.
 
 ## 1. First time only
 
