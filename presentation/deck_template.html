@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Phir Aana · Paytm Build for India AI Hackathon · Track 1</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root { --paper:#F7F4EC; --card:#FCFAF5; --border:#DAD3C2; --ink:#101A2B; --muted:#4B5566; --amber:#F2A33A; --teal:#136B5E; --block:#E6DDC8; --park:#CBE0D5; --danger:#B3261E; }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  html, body { height:100%; background:#1B2333; overflow:hidden; }
+  body { font-family:"DM Sans","Segoe UI",system-ui,Arial,sans-serif; color:var(--ink); font-variant-numeric:tabular-nums; }
+  #stage { position:absolute; width:1280px; height:720px; left:50%; top:calc(50% - 26px); transform-origin:center; }
+  .slide { position:absolute; inset:0; background:var(--paper); padding:48px 64px 44px; display:none; flex-direction:column; overflow:hidden; border-radius:8px; }
+  .slide.active { display:flex; animation:fade .3s ease; }
+  @keyframes fade { from { opacity:0; transform:translateY(6px); } to { opacity:1; transform:none; } }
+  .kicker { font-size:13px; font-weight:700; letter-spacing:.16em; text-transform:uppercase; color:var(--teal); margin-bottom:10px; }
+  h1 { font-size:60px; font-weight:700; letter-spacing:-.02em; line-height:1.04; }
+  h2 { font-size:38px; font-weight:700; letter-spacing:-.015em; line-height:1.14; margin-bottom:22px; max-width:1120px; }
+  h3 { font-size:20px; font-weight:700; margin-bottom:6px; }
+  p, li { font-size:19px; line-height:1.5; color:#2B3445; }
+  .small { font-size:15px; } .xs { font-size:12px; color:var(--muted); }
+  .muted { color:var(--muted); } .teal { color:var(--teal); } .amberc { color:#B5701A; }
+  .body { flex:1; display:flex; flex-direction:column; justify-content:center; }
+  .grid2 { display:grid; grid-template-columns:1fr 1fr; gap:28px; }
+  .grid3 { display:grid; grid-template-columns:repeat(3,1fr); gap:18px; }
+  .card { background:var(--card); border:2px solid var(--border); border-radius:18px; padding:20px 22px; box-shadow:4px 4px 0 rgba(16,26,43,.08); }
+  .card.ink { background:var(--ink); border-color:var(--ink); color:var(--card); }
+  .card.ink p, .card.ink li { color:#E8E2D4; }
+  .card.amber { background:#FBE7C6; border-color:var(--amber); }
+  .big { font-size:44px; font-weight:700; letter-spacing:-.02em; line-height:1; }
+  .chip { display:inline-block; font-size:12px; font-weight:700; padding:5px 12px; border-radius:12px; background:var(--card); border:2px solid var(--border); color:var(--ink); letter-spacing:.03em; }
+  .chip.amber { background:var(--amber); border-color:var(--ink); }
+  .chip.teal { background:var(--teal); border-color:var(--teal); color:#fff; }
+  ul.clean { list-style:none; } ul.clean li { padding-left:26px; position:relative; margin-bottom:10px; }
+  ul.clean li::before { content:""; position:absolute; left:4px; top:11px; width:10px; height:10px; border-radius:50%; background:var(--amber); border:2px solid var(--ink); }
+  .phone { border-radius:22px; border:3px solid var(--ink); box-shadow:6px 6px 0 rgba(16,26,43,.18); display:block; background:#fff; }
+  .shot { border-radius:14px; border:2px solid var(--ink); box-shadow:6px 6px 0 rgba(16,26,43,.18); display:block; }
+  .tag { position:absolute; font-size:11px; font-weight:700; background:var(--amber); color:var(--ink); border:2px solid var(--ink); border-radius:10px; padding:3px 8px; letter-spacing:.04em; }
+  .logo { display:inline-flex; align-items:center; gap:10px; font-weight:700; font-size:18px; }
+  .logo i { width:30px; height:30px; border-radius:50%; background:var(--amber); border:2px solid var(--ink); display:inline-block; position:relative; }
+  .logo i::after { content:"P"; position:absolute; inset:0; color:var(--ink); font-style:normal; font-weight:700; display:flex; align-items:center; justify-content:center; font-size:15px; }
+  .src { position:absolute; left:64px; right:64px; bottom:18px; font-size:11px; color:#7A8393; }
+  .flow { display:flex; align-items:stretch; gap:10px; }
+  .flow .step { flex:1; background:var(--card); border:2px solid var(--border); border-radius:16px; padding:16px; box-shadow:3px 3px 0 rgba(16,26,43,.06); }
+  .flow .step b.n { display:inline-flex; width:30px; height:30px; border-radius:50%; background:var(--amber); border:2px solid var(--ink); color:var(--ink); align-items:center; justify-content:center; font-weight:700; margin-bottom:8px; }
+  .flow .step.shop b.n { background:var(--teal); border-color:var(--teal); color:#fff; }
+  .arrow { align-self:center; color:#8793A6; font-size:24px; font-weight:700; }
+  table { border-collapse:collapse; width:100%; }
+  th { text-align:left; font-size:12px; letter-spacing:.1em; text-transform:uppercase; color:var(--muted); padding:10px 12px; border-bottom:2px solid var(--border); }
+  td { padding:11px 12px; border-bottom:1px solid var(--border); font-size:17px; color:#1F2937; vertical-align:top; }
+  td.us { background:#FFF6E6; font-weight:500; }
+  .demo-row { display:flex; gap:12px; align-items:center; padding:9px 14px; border-radius:14px; background:var(--card); border:2px solid var(--border); margin-bottom:8px; }
+  .demo-row b.n { flex:0 0 34px; height:34px; border-radius:50%; background:var(--amber); border:2px solid var(--ink); display:flex; align-items:center; justify-content:center; font-weight:700; }
+  .demo-row .who { flex:0 0 96px; font-size:12px; font-weight:700; letter-spacing:.08em; text-transform:uppercase; color:var(--teal); }
+  .bubble { background:#DCF8C6; border-radius:14px 14px 14px 4px; padding:14px 16px; font-size:16px; line-height:1.45; color:#111; box-shadow:0 6px 18px rgba(0,0,0,.08); font-family:"Segoe UI","DM Sans",Arial,sans-serif; }
+  .footer-note { position:absolute; right:64px; bottom:18px; font-size:12px; color:#7A8393; }
+  #nav { position:fixed; right:50%; transform:translateX(50%); bottom:8px; display:flex; gap:8px; align-items:center; z-index:10; font:700 13px "DM Sans",sans-serif; color:#B9C2D0; }
+  #nav button { width:40px; height:40px; border-radius:10px; border:2px solid #3A4458; background:#263046; color:#F7F4EC; font-size:18px; cursor:pointer; }
+  #nav button:hover { background:#344058; }
+  #progress { position:fixed; left:0; top:0; height:4px; background:var(--amber); z-index:10; transition:width .25s; }
+  #tplwarn { display:none; position:fixed; top:10px; left:10px; right:10px; background:#B3261E; color:#fff; padding:10px; font-weight:700; z-index:20; border-radius:8px; }
+</style>
+</head>
+<body>
+<!-- TEMPLATE-WARNING -->
+<div id="tplwarn">This is deck_template.html. Open presentation/index.html instead (run: node presentation/build_deck.mjs).</div>
+<script>if (document.querySelector('img[src^="{{"]')) document.getElementById('tplwarn').style.display = 'block';</script>
+<div id="progress"></div>
+<div id="stage">
+
+<!-- 1 · TITLE -->
+<section class="slide" data-title="Title">
+  <div class="logo"><i></i> Phir Aana <span class="chip" style="margin-left:6px">"come again"</span></div>
+  <div style="display:grid; grid-template-columns:1.15fr .85fr; gap:30px; align-items:center; flex:1">
+    <div>
+      <div class="kicker">Paytm Build for India AI Hackathon · Track 1 · Merchant Growth AI</div>
+      <h1>The <span class="amberc">"what next"</span> after the payment alert.</h1>
+      <p style="font-size:22px; margin-top:20px; max-width:600px">A small shop gets "₹180 received" and then nothing. Phir Aana remembers who paid, brings them back, and tells the owner who to message today and why.</p>
+      <div style="margin-top:28px; display:flex; gap:10px; flex-wrap:wrap">
+        <span class="chip amber">Works with the Paytm QR they already have</span><span class="chip">No app to install</span><span class="chip">Working prototype</span>
+      </div>
+    </div>
+    <div style="display:flex; gap:18px; justify-content:center; position:relative">
+      <img class="phone" src="{{IMG_STAMPED}}" alt="Customer stamp screen" style="width:200px; margin-top:40px">
+      <img class="phone" src="{{IMG_PLAN}}" alt="Shop owner's plan screen" style="width:200px">
+    </div>
+  </div>
+  <div class="footer-note">Team Bet-ters · Concept prototype, not affiliated with Paytm.</div>
+</section>
+
+<!-- 2 · PROBLEM -->
+<section class="slide" data-title="Problem">
+  <div class="kicker">The problem</div>
+  <h2>A shop knows it got paid. It doesn't know <i>who</i> paid, or whether they'll come back.</h2>
+  <div class="body">
+  <div class="grid2" style="gap:34px; align-items:start">
+    <ul class="clean">
+      <li><b>Who:</b> the chai stall, bakery, salon, tailor next door. One owner, no marketing team, no time.</li>
+      <li><b>Today:</b> a payment is a sound and a number. The customer is anonymous the moment they walk out.</li>
+      <li><b>Growth for them is three things:</b> new customers, <b>repeat</b> customers, and filling <b>quiet hours</b>.</li>
+      <li><b>The gap:</b> tools show charts or send bulk broadcasts. Nobody tells the owner <b>who to bring back today, and with what message</b>.</li>
+    </ul>
+    <div class="grid2" style="gap:14px">
+      <div class="card"><div class="big">?</div><p class="small" style="margin-top:8px">Who was that customer?</p></div>
+      <div class="card"><div class="big">?</div><p class="small" style="margin-top:8px">Will they come back?</p></div>
+      <div class="card amber" style="grid-column:span 2"><h3>The question we answer every morning</h3><p class="small">"Which 3 customers should I message today, what should I say, and why?"</p></div>
+    </div>
+  </div>
+  </div>
+</section>
+
+<!-- 3 · SOLUTION -->
+<section class="slide" data-title="How we solve it">
+  <div class="kicker">How we solve it</div>
+  <h2>One extra scan after paying. One AI plan every morning. One tap to send.</h2>
+  <div class="body" style="gap:16px">
+    <div class="flow">
+      <div class="step"><b class="n">1</b><h3>Pay</h3><p class="small">Customer pays with the shop's Paytm QR, as usual.</p></div>
+      <div class="arrow">→</div>
+      <div class="step"><b class="n">2</b><h3>Scan &amp; stamp</h3><p class="small">Scans the shop's Phir Aana QR next to it. Number, language, consent. No app.</p></div>
+      <div class="arrow">→</div>
+      <div class="step"><b class="n">3</b><h3>Lane passport</h3><p class="small">A map of shops on their lane, a weekly quest, the shop's reward.</p></div>
+    </div>
+    <div class="flow">
+      <div class="step shop"><b class="n">4</b><h3>Live dashboard</h3><p class="small">The stamp appears for the owner within seconds.</p></div>
+      <div class="arrow">→</div>
+      <div class="step shop"><b class="n">5</b><h3>AI daily plan</h3><p class="small">Who to message, when, why, in their language, with every check shown.</p></div>
+      <div class="arrow">→</div>
+      <div class="step shop"><b class="n">6</b><h3>Tap → WhatsApp</h3><p class="small">The owner taps send. An honest scoreboard counts who came back.</p></div>
+    </div>
+    <p class="small muted" style="margin-top:4px"><span class="chip amber">customer</span> &nbsp; <span class="chip teal">shop owner</span> &nbsp; Join → Remember → Decide → Act → Measure</p>
+  </div>
+</section>
+
+<!-- 4 · REAL CASE -->
+<section class="slide" data-title="A real case">
+  <div class="kicker">A real case: one morning at Sharma Tea Stall</div>
+  <div style="display:grid; grid-template-columns:1fr 300px; gap:34px; flex:1; align-items:center">
+    <div>
+      <h2 style="font-size:34px">9 AM. The owner taps <i>"Make today's plan"</i>.</h2>
+      <ul class="clean">
+        <li><b>It checks:</b> quietest window 3–5 PM, 9 customers who agreed to offers, no rain, Meena Bakery 143 m away goes well with tea.</li>
+        <li><b>It proposes:</b> Amit hasn't come in 12 days, so a win-back message in Hindi at 9 AM, with the reason and an English line for the owner.</li>
+        <li><b>It refuses to lie:</b> when the AI wrote "one more visit and the chai is free" to customers 2 and 4 stamps away, our code caught it and used a safe template.</li>
+        <li><b>The owner decides:</b> one tap opens WhatsApp with the message ready. Nothing is sent by the app.</li>
+      </ul>
+    </div>
+    <div style="position:relative">
+      <img class="phone" src="{{IMG_PLAN}}" alt="Today's plan with the AI trace" style="width:300px">
+    </div>
+  </div>
+  <div class="src">Screen: real app output on our seeded sample lane (marked "SAMPLE DATA"), plan made by Groq gpt-oss-120b in the "single AI step" mode.</div>
+</section>
+
+<!-- 5 · DEMO -->
+<section class="slide" data-title="Live demo">
+  <div class="kicker">Live demo · about 2 minutes</div>
+  <h2 style="margin-bottom:14px">Let's do it for real.</h2>
+  <div style="display:grid; grid-template-columns:1fr 330px; gap:30px; flex:1">
+    <div>
+      <div class="demo-row"><b class="n">1</b><span class="who">Customer</span><p class="small">Scan the shop QR on the screen → enter a number → <b>Get my stamp</b></p></div>
+      <div class="demo-row"><b class="n">2</b><span class="who">Projector</span><p class="small">The stamp appears live: "… just joined", stamps today goes up</p></div>
+      <div class="demo-row"><b class="n">3</b><span class="who">Customer</span><p class="small"><b>See my lane</b>: map, "?" shops not yet visited, the weekly quest</p></div>
+      <div class="demo-row"><b class="n">4</b><span class="who">Shop owner</span><p class="small"><b>Make today's plan</b>: read the checks, the reason, the message in Hindi</p></div>
+      <div class="demo-row"><b class="n">5</b><span class="who">Shop owner</span><p class="small"><b>Send on WhatsApp</b>: the message opens ready; the owner sends it</p></div>
+      <div class="demo-row"><b class="n">6</b><span class="who">Shop owner</span><p class="small"><b>Scoreboard</b>: who came back within 7 days, with the honest caveat</p></div>
+    </div>
+    <img class="shot" src="{{IMG_PROJECTOR}}" alt="Projector view with the live feed" style="width:330px; align-self:center">
+  </div>
+</section>
+
+<!-- 6 · DIFFERENT -->
+<section class="slide" data-title="Why it's different">
+  <div class="kicker">Why it's different</div>
+  <h2>It doesn't show the owner a chart. It does the next step, safely.</h2>
+  <div style="display:grid; grid-template-columns:1.3fr 1fr; gap:26px; flex:1; align-items:start">
+    <table>
+      <tr><th></th><th>Typical tools</th><th>Phir Aana</th></tr>
+      <tr><td><b>Output</b></td><td>Charts and totals</td><td class="us">3 named customers, a reason, a ready message</td></tr>
+      <tr><td><b>Messaging</b></td><td>Bulk broadcast to everyone</td><td class="us">Only people who agreed, max 3 a day, 1 per person a week</td></tr>
+      <tr><td><b>Reach</b></td><td>One shop, alone</td><td class="us">A whole lane: neighbours send customers to each other</td></tr>
+      <tr><td><b>Setup</b></td><td>New app, new hardware</td><td class="us">Scan the Paytm QR you already have</td></tr>
+      <tr><td><b>Honesty</b></td><td>"AI increases sales"</td><td class="us">"Came back within 7 days of a message. Not proof."</td></tr>
+    </table>
+    <div class="card ink">
+      <h3 style="color:#fff">Why the AI is safe to trust</h3>
+      <ul class="clean" style="margin-top:8px">
+        <li>Rules are in code, not in the prompt: consent, caps, only real customers.</li>
+        <li>Invented numbers, prices and reward promises are replaced by templates.</li>
+        <li>Every step is shown in the trace.</li>
+        <li>No model training. If the AI fails, simple rules make the plan, and it says so.</li>
+        <li>The owner taps send: a WhatsApp limit we use as a safety feature.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- 7 · STATUS & ASK -->
+<section class="slide" data-title="Status and ask">
+  <div class="kicker">Where we are · what we'd love your help with</div>
+  <h2>Working end to end today. One scan away from Paytm-verified stamps.</h2>
+  <div class="grid3" style="flex:1; align-items:start">
+    <div class="card"><h3>Built and working</h3><ul class="clean small" style="margin-top:6px"><li class="small">Shop setup from the Paytm QR, join and stamp, live feed</li><li class="small">Lane map with quests, shop cards, stop-messages links</li><li class="small">AI daily plan with trace, WhatsApp tap, scoreboard</li><li class="small">Real database; 35 automated checks pass</li></ul></div>
+    <div class="card"><h3>Next</h3><ul class="clean small" style="margin-top:6px"><li class="small"><b>One scan:</b> pay via Paytm checkout and the stamp becomes "verified"</li><li class="small">Shop-to-shop invites on a lane</li><li class="small">Hindi and Marathi screens; a pilot with real shops</li></ul></div>
+    <div class="card amber"><h3>Our questions for you</h3><ul class="clean small" style="margin-top:6px"><li class="small">Can hackathon teams get Paytm Payment Gateway <b>test keys</b>?</li><li class="small">Do printed business / Soundbox QRs carry the same name and UPI ID fields?</li><li class="small">Which shop types would you pilot first?</li></ul></div>
+  </div>
+  <div class="footer-note">Phir Aana · Team Bet-ters · Concept prototype, not affiliated with Paytm.</div>
+</section>
+
+</div>
+<div id="nav"><button id="prev" aria-label="Previous slide">◀</button><span id="count">1 / 7</span><button id="next" aria-label="Next slide">▶</button><button id="fs" aria-label="Full screen">⛶</button></div>
+<script>
+  const slides = [...document.querySelectorAll('.slide')];
+  const stage = document.getElementById('stage');
+  const count = document.getElementById('count');
+  const bar = document.getElementById('progress');
+  let i = 0;
+  function fit() {
+    const s = Math.min(window.innerWidth / 1280, (window.innerHeight - 64) / 720) * 0.98;
+    stage.style.transform = `translate(-50%, -50%) scale(${s})`;
+  }
+  function show(n) {
+    i = Math.max(0, Math.min(slides.length - 1, n));
+    slides.forEach((el, k) => el.classList.toggle('active', k === i));
+    count.textContent = `${i + 1} / ${slides.length}`;
+    bar.style.width = `${((i + 1) / slides.length) * 100}%`;
+  }
+  document.addEventListener('keydown', (e) => {
+    if (['ArrowRight', 'PageDown', ' '].includes(e.key)) { e.preventDefault(); show(i + 1); }
+    if (['ArrowLeft', 'PageUp'].includes(e.key)) { e.preventDefault(); show(i - 1); }
+    if (e.key === 'Home') show(0);
+    if (e.key === 'End') show(slides.length - 1);
+    if (e.key === 'f' || e.key === 'F') toggleFs();
+  });
+  function toggleFs() { if (!document.fullscreenElement) document.documentElement.requestFullscreen(); else document.exitFullscreen(); }
+  document.getElementById('prev').onclick = () => show(i - 1);
+  document.getElementById('next').onclick = () => show(i + 1);
+  document.getElementById('fs').onclick = toggleFs;
+  window.addEventListener('resize', fit);
+  fit(); show(0);
+</script>
+</body>
+</html>

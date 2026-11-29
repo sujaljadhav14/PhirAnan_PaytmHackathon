@@ -3,7 +3,7 @@ import React from 'react'
 import Link from 'next/link'
 import { PhirAanaLogo } from './PhirAanaLogo'
 
-/** "Token missing" state for merchant screens (UI_SPEC §8): create a shop or open it from the laptop link. */
+/** "Token missing" state for merchant screens (UI_SPEC §8): create a shop, or open an existing one with its WhatsApp number. */
 export function MerchantStart({ invalid = false }: { invalid?: boolean }) {
   return (
     <main className="min-h-screen bg-paper flex flex-col items-center justify-center px-6">
@@ -17,8 +17,8 @@ export function MerchantStart({ invalid = false }: { invalid?: boolean }) {
         <h1 className="text-ink font-bold text-2xl">{invalid ? 'This shop link has expired' : 'Create or open your shop'}</h1>
         <p className="text-muted text-sm">
           {invalid
-            ? 'This browser has an old shop link. Create your shop again, or open the “Open on my laptop” link from your phone.'
-            : 'Scan your Paytm QR to create your shop. Already have one? Open the “Open on my laptop” link from your phone.'}
+            ? 'This browser has an old shop link. Open your shop with its WhatsApp number, or create it again.'
+            : 'Scan your Paytm QR to create your shop. Already have one? Open it with the WhatsApp number you saved.'}
         </p>
         <Link
           href="/merchant/new"
@@ -26,6 +26,12 @@ export function MerchantStart({ invalid = false }: { invalid?: boolean }) {
           style={{ boxShadow: '3px 3px 0px rgba(16, 26, 43, 0.15)' }}
         >
           Create my shop
+        </Link>
+        <Link
+          href="/merchant/enter"
+          className="h-14 bg-card text-ink font-bold text-base rounded-btn border-2 border-ink flex items-center justify-center"
+        >
+          I already have a shop
         </Link>
       </div>
     </main>

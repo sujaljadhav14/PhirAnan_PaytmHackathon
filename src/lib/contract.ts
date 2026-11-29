@@ -39,6 +39,22 @@ export const onboardBody = z.object({
 })
 export type OnboardBody = z.infer<typeof onboardBody>
 
+/** POST /api/merchant/lookup — is this QR already a shop? */
+export const lookupBody = z.object({
+  upi_uri: z.string().max(1000).optional(),
+  upi_id: z.string().trim().max(100).optional(),
+})
+export type LookupBody = z.infer<typeof lookupBody>
+
+/** POST /api/merchant/login — open an existing shop with its WhatsApp number (demo: no OTP). */
+export const loginBody = z.object({
+  phone: z.string().trim().min(1).max(20),
+  upi_uri: z.string().max(1000).optional(),
+  upi_id: z.string().trim().max(100).optional(),
+  shop_code: z.string().trim().min(4).max(12).optional(),
+})
+export type LoginBody = z.infer<typeof loginBody>
+
 /** PATCH /api/merchant/me — edit shop details after setup (location is not editable here). */
 export const updateShopBody = z
   .object({

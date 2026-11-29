@@ -13,6 +13,8 @@ import { onboard, dashboard, feed, customerList, scoreboard } from '../src/serve
 import { hasActiveConsent, stopByToken, undoStopByToken } from '../src/server/services/consent'
 import { globalDataMode, shopDataMode } from '../src/server/services/data-mode'
 import { normaliseIndianMobile } from '../src/server/services/phone'
+import { loginShop, lookupShop } from '../src/server/services/merchant-login'
+import { requireMerchant } from '../src/server/auth'
 import { resetData, seedSample } from '../src/server/seed'
 import { consents, shops, visits } from '../src/server/db/schema'
 import { eq } from 'drizzle-orm'
@@ -84,6 +86,36 @@ describe('onboarding', () => {
     const a = await makeShop('A')
     const b = await makeShop('B', 0.001) // about 110 m north
     expect(b.shop.lane.id).toBe(a.shop.lane.id)
+  })
+})
+
+describe('merchant sign-in with the WhatsApp number', () => {
+  const phone = '98XXXXXX10'.replace(/X/g, '0')
+  const asMerchant = (token: string) => new Request('http://x', { headers: { 'x-merchant-token': token } })
+
+  it('finds the shop for a scanned QR and signs in without signing other devices out', async () => {
+    const first = await makeShop()
+    expect(await lookupShop(db, { upi_id: 'SHOP@upi' })).toEqual({ registered: true, can_sign_in: true })
+    expect(await lookupShop(db, { upi_id: 'other@upi' })).toEqual({ registered: false, can_sign_in: false })
+
+    const r = await loginShop(db, { phone, upi_id: 'shop@upi' })
+    expect(r.status).toBe('ok')
+    if (r.status !== 'ok') return
+    expect(r.merchant_token).not.toBe(first.merchant_token)
+    expect((await requireMerchant(db, asMerchant(r.merchant_token))).code).toBe(first.shop.code)
+    expect((await requireMerchant(db, asMerchant(first.merchant_token))).code).toBe(first.shop.code)
+  })
+
+  it('rejects a wrong number and asks which shop when one number has several', async () => {
+    await makeShop('Chai One')
+    await expect(loginShop(db, { phone: '9111111111' })).rejects.toMatchObject({ code: 'shop_not_found' })
+    await makeShop('Chai Two', 0.05)
+    const r = await loginShop(db, { phone })
+    expect(r.status).toBe('choose')
+    if (r.status !== 'choose') return
+    expect(r.shops.map((s) => s.name).sort()).toEqual(['Chai One', 'Chai Two'])
+    const picked = await loginShop(db, { phone, shop_code: r.shops[0].code })
+    expect(picked.status).toBe('ok')
   })
 })
 

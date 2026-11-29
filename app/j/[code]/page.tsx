@@ -6,6 +6,7 @@ import { ShopAvatar } from '@/src/components/ShopAvatar'
 import { PhoneInput, ConsentCheckbox, LanguageChips } from '@/src/components/FormElements'
 import { PrimaryButton } from '@/src/components/Button'
 import { StampBadge } from '@/src/components/StampBadge'
+import { StampCard } from '@/src/components/StampCard'
 import { PhirAanaLogo } from '@/src/components/PhirAanaLogo'
 import { LoadingSkeleton, ErrorState } from '@/src/components/States'
 import { api, ApiClientError, tokens, type ApiShop, type JoinResponse } from '@/src/lib/api'
@@ -154,7 +155,10 @@ export default function JoinPage() {
           <div className="flex flex-col items-center justify-center flex-1 text-center px-6 py-8">
             <StampBadge tilted size="md" />
             <h2 className="text-ink font-bold text-2xl mb-2 mt-6">You already have today&apos;s stamp.</h2>
-            <p className="text-muted text-sm mb-6">Come back tomorrow for your next stamp at {joinResult.shop.name}.</p>
+            <p className="text-muted text-sm mb-5">Come back tomorrow for your next stamp at {joinResult.shop.name}.</p>
+            <div className="w-full mb-6 text-left">
+              <StampCard progress={joinResult.reward.progress} target={joinResult.reward.target} rewardText={joinResult.reward.text} />
+            </div>
             <PrimaryButton onClick={() => router.push('/lane')}>See my lane on the map</PrimaryButton>
           </div>
         </div>
@@ -254,7 +258,6 @@ function StampedScreen({
   onLane: () => void
   onLater: () => void
 }) {
-  const more = joinResult.reward.target - joinResult.reward.progress
   return (
     <main className="min-h-screen bg-paper flex flex-col max-w-[480px] mx-auto">
       <DataRibbon mode={joinResult.shop.is_sample ? 'sample_mixed' : 'live'} />
@@ -265,14 +268,15 @@ function StampedScreen({
             <p className="text-muted text-sm font-medium">You are now a regular at</p>
             <h2 className="text-ink font-bold text-2xl tracking-tight">{joinResult.shop.name}</h2>
           </div>
+          <StampCard
+            progress={joinResult.reward.progress}
+            target={joinResult.reward.target}
+            rewardText={joinResult.reward.text}
+            justStamped
+          />
           <div className="bg-ink text-card text-sm font-bold rounded-full px-4 py-1.5">
-            Stamp {joinResult.lane.collected} of {joinResult.lane.total} on {joinResult.lane.name}
+            {joinResult.lane.collected} of {joinResult.lane.total} shops collected on {joinResult.lane.name}
           </div>
-          <p className="text-muted text-sm text-center">
-            {more > 0
-              ? `${more} more stamp${more !== 1 ? 's' : ''} for ${joinResult.reward.text}`
-              : `Reward earned: ${joinResult.reward.text}. Show this screen at the counter.`}
-          </p>
           {joinResult.consent.whatsapp_offers && (
             <div
               className="bg-card border-2 border-warmBorder rounded-card p-4 w-full text-sm text-muted"

@@ -93,7 +93,7 @@ export default function MerchantSettingsPage() {
   return (
     <div className="flex min-h-screen bg-paper">
       <MerchantSideRail shopName={shop?.name} />
-      <main className="flex-1 flex flex-col max-w-[480px] mx-auto lg:max-w-2xl pb-24 lg:pb-10">
+      <main className="flex-1 min-w-0 flex flex-col max-w-[480px] mx-auto lg:max-w-2xl pb-24 lg:pb-10">
         <DataRibbon mode={shop?.is_sample ? 'sample_mixed' : 'live'} />
         <div className="flex flex-col px-4 pt-4 lg:px-8 gap-4">
           <div>
