@@ -20,6 +20,7 @@
 
 ## Files
 - `SCRIPT.md`: what to say on every slide, with demo actions and timing
+- `PITCH_NO_SLIDES.md`: a talking pitch with no deck (30-second and 5-minute versions), showing the app on a phone; what to say when the mentor interrupts
 - `QA.md`: likely mentor questions with short answers
 - `TEAM_CHECKLIST.md`: setup, phones and backups
 - `deck_template.html`: edit slide text here, then rebuild
