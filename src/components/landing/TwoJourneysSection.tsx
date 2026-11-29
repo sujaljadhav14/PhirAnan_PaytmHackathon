@@ -1,8 +1,12 @@
 import React from 'react'
 import Link from 'next/link'
 import { MapPin, Stamp, Users, Sparkles, BarChart3, Lock } from 'lucide-react'
-import { LANDING_SHOPS } from '@/src/lib/mock/landing'
-import { IllustrationTag } from './IllustrationTag'
+
+const PREVIEW_SLOTS = [
+  { id: 'slot-1', visited: true },
+  { id: 'slot-2', visited: true },
+  { id: 'slot-3', visited: false },
+] as const
 
 const CARD = 'bg-card border-2 border-warmBorder rounded-card-lg p-7 sm:p-9 flex flex-col justify-between'
 const CARD_SHADOW = { boxShadow: '6px 6px 0px rgba(16, 26, 43, 0.10)' }
@@ -29,10 +33,10 @@ export function TwoJourneysSection() {
                 visited and the ones still waiting to be found. No app to install.
               </p>
 
-              <div className="rounded-card bg-paper p-4 sm:p-5 mb-8 border-2 border-warmBorder" aria-label="Drawing of the customer's lane passport">
+              <div className="rounded-card bg-paper p-4 sm:p-5 mb-8 border-2 border-warmBorder" aria-label="Preview of the customer lane passport">
                 <div className="flex items-center justify-between gap-2 mb-3">
                   <span className="text-[10px] font-bold tracking-[2px] uppercase text-muted">Lane passport</span>
-                  <IllustrationTag />
+                  <span className="h-2.5 w-16 rounded-full bg-warmBorder" aria-hidden="true" />
                 </div>
                 <div className="rounded-chip bg-card border-2 border-warmBorder p-3.5 mb-3">
                   <div className="flex items-center justify-between text-xs text-muted mb-2.5">
@@ -40,32 +44,30 @@ export function TwoJourneysSection() {
                       <MapPin className="w-3.5 h-3.5 text-teal" />
                       On your lane
                     </span>
-                    <span>Nearby shops</span>
+                    <span className="h-2.5 w-14 rounded-full bg-warmBorder" aria-hidden="true" />
                   </div>
-                  <div className="grid grid-cols-3 gap-2">
-                    {LANDING_SHOPS.map((s) => (
-                      <div key={s.id} className={`rounded-chip p-2.5 border-2 ${s.visited ? 'bg-paper border-warmBorder' : 'bg-paper border-dashed border-dashedPin'}`}>
+                  <div className="grid grid-cols-3 gap-2" aria-hidden="true">
+                    {PREVIEW_SLOTS.map((slot) => (
+                      <div key={slot.id} className={`rounded-chip p-2.5 border-2 ${slot.visited ? 'bg-paper border-warmBorder' : 'bg-paper border-dashed border-dashedPin'}`}>
                         <div
-                          className={`w-7 h-7 rounded-full flex items-center justify-center text-xs font-bold mb-1.5 ${
-                            s.visited ? 'bg-amber text-ink' : 'bg-card text-dashedPin border-2 border-dashed border-dashedPin'
+                          className={`w-7 h-7 rounded-full flex items-center justify-center text-xs font-bold mb-2 ${
+                            slot.visited ? 'bg-amber text-ink' : 'bg-card text-dashedPin border-2 border-dashed border-dashedPin'
                           }`}
                         >
-                          {s.visited ? s.label[0] : '?'}
+                          {slot.visited ? <Stamp className="w-3.5 h-3.5" /> : '?'}
                         </div>
-                        <p className="text-[11px] font-bold text-ink truncate">{s.visited ? s.label : 'Not yet visited'}</p>
-                        <p className={`text-[10px] font-bold ${s.visited ? 'text-teal' : 'text-muted'}`}>{s.visited ? 'Stamped' : 'Find it'}</p>
+                        <div className="h-2.5 w-14 rounded-full bg-warmBorder mb-1.5" />
+                        <div className="h-2 w-9 rounded-full bg-warmBorder/70" />
                       </div>
                     ))}
                   </div>
                 </div>
-                <div className="flex items-center justify-between gap-3">
+                <div className="flex items-center justify-between gap-3" aria-hidden="true">
                   <div className="flex items-center gap-2 min-w-0">
                     <Stamp className="w-4 h-4 text-teal shrink-0" />
-                    <span className="text-xs font-medium text-ink truncate">Collect stamps across your lane</span>
+                    <span className="h-2.5 w-36 rounded-full bg-warmBorder" />
                   </div>
-                  <div className="w-20 h-2 rounded-full bg-mapBlock overflow-hidden shrink-0" aria-hidden="true">
-                    <div className="h-full w-2/3 rounded-full bg-amber" />
-                  </div>
+                  <div className="w-20 h-2 rounded-full bg-mapBlock overflow-hidden shrink-0" />
                 </div>
               </div>
             </div>
@@ -89,7 +91,7 @@ export function TwoJourneysSection() {
               <div className="rounded-card bg-paper p-4 sm:p-5 mb-8 border-2 border-warmBorder" aria-label="Drawing of the shop owner's dashboard">
                 <div className="flex items-center justify-between gap-2 mb-3">
                   <span className="text-[10px] font-bold tracking-[2px] uppercase text-muted">Today at my shop</span>
-                  <IllustrationTag />
+                  <span className="h-2.5 w-16 rounded-full bg-warmBorder" aria-hidden="true" />
                 </div>
                 <div className="grid grid-cols-3 gap-2 mb-3">
                   {[

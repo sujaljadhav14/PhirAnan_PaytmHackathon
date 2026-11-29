@@ -1,27 +1,23 @@
 import React from 'react'
 import { Coffee, Croissant, Citrus, Compass } from 'lucide-react'
-import { LANDING_LANE_NAME, LANDING_SHOPS } from '@/src/lib/mock/landing'
-import { IllustrationTag } from './IllustrationTag'
 
-const ICONS = { tea: Coffee, bakery: Croissant, juice: Citrus } as const
-// Positions on the drawn map (percent of the canvas)
-const SPOTS = {
-  tea: 'top-[14%] left-[10%]',
-  bakery: 'top-[38%] left-[42%]',
-  juice: 'top-[26%] right-[8%]',
-} as const
+const PINS = [
+  { id: 'pin-1', icon: Coffee, spot: 'top-[14%] left-[10%]', visited: true },
+  { id: 'pin-2', icon: Croissant, spot: 'top-[38%] left-[42%]', visited: true },
+  { id: 'pin-3', icon: Citrus, spot: 'top-[26%] right-[8%]', visited: false },
+] as const
 
-/** Hero drawing: a tilted paper map with three shops, a "you are here" dot and the quest. */
+/** Hero drawing: a tilted paper map with generic shop pins, a "you are here" dot and a neutral quest card. */
 export function HeroMapVisual() {
   return (
     <div
       className="relative w-full max-w-[520px] mx-auto rounded-card-lg bg-card border-2 border-warmBorder p-5 sm:p-6"
       style={{ boxShadow: '6px 6px 0px rgba(16, 26, 43, 0.14)' }}
-      aria-label="Drawing of a lane map with a tea stall, a bakery, a juice shop and the weekly quest"
+      aria-label="Illustration of a lane map with shop pins and a weekly quest"
     >
       <div className="flex items-center justify-between gap-2 mb-4">
-        <span className="text-[11px] font-bold tracking-[2px] uppercase text-teal">Lane passport · {LANDING_LANE_NAME}</span>
-        <IllustrationTag />
+        <span className="text-[11px] font-bold tracking-[2px] uppercase text-teal">Lane passport</span>
+        <span className="h-2.5 w-20 rounded-full bg-warmBorder/80" aria-hidden="true" />
       </div>
 
       {/* Drawn map: warm blocks with hard offset shadows, a park, a dashed walking path */}
@@ -42,20 +38,18 @@ export function HeroMapVisual() {
           </svg>
         </div>
 
-        {LANDING_SHOPS.map((s) => {
-          const Icon = ICONS[s.id]
+        {PINS.map((pin) => {
+          const Icon = pin.icon
           return (
-            <div key={s.id} className={`absolute ${SPOTS[s.id]} flex flex-col items-center`}>
+            <div key={pin.id} className={`absolute ${pin.spot} flex flex-col items-center`} aria-hidden="true">
               <div
                 className={`w-11 h-11 rounded-full flex items-center justify-center shadow-pin ${
-                  s.visited ? 'bg-amber border-[3px] border-card text-ink' : 'bg-card border-2 border-dashed border-dashedPin text-dashedPin'
+                  pin.visited ? 'bg-amber border-[3px] border-card text-ink' : 'bg-card border-2 border-dashed border-dashedPin text-dashedPin'
                 }`}
               >
                 <Icon className="w-5 h-5" strokeWidth={2} />
               </div>
-              <span className="mt-1.5 px-2.5 py-0.5 rounded-full bg-card text-[11px] font-bold text-ink whitespace-nowrap shadow-sm">
-                {s.visited ? s.label : `${s.label} · next`}
-              </span>
+              <span className="mt-1.5 h-3 w-12 rounded-full bg-card border border-warmBorder shadow-sm" />
             </div>
           )
         })}
@@ -72,32 +66,28 @@ export function HeroMapVisual() {
             <div className="w-8 h-8 rounded-chip bg-amber/25 flex items-center justify-center text-ink shrink-0">
               <Compass className="w-4 h-4" />
             </div>
-            <div className="min-w-0">
-              <p className="text-[10px] font-bold tracking-[2px] uppercase text-teal">Weekly lane quest</p>
-              <p className="text-xs sm:text-[13px] font-medium text-ink truncate">
-                Collect stamps at nearby shops on your lane
-              </p>
+            <div className="flex flex-col gap-1.5 min-w-0">
+              <span className="h-2.5 w-24 rounded-full bg-teal/30" aria-hidden="true" />
+              <span className="h-3 w-40 sm:w-48 rounded-full bg-warmBorder" aria-hidden="true" />
             </div>
           </div>
-          <div className="w-16 sm:w-20 h-2 rounded-full bg-mapBlock overflow-hidden shrink-0" aria-hidden="true">
-            <div className="h-full w-2/3 rounded-full bg-amber" />
-          </div>
+          <div className="w-16 sm:w-20 h-2 rounded-full bg-mapBlock overflow-hidden shrink-0" aria-hidden="true" />
         </div>
       </div>
 
-      {/* Stamps strip */}
-      <div className="mt-4 flex flex-wrap items-center justify-between gap-2">
-        <span className="text-[11px] font-bold tracking-[2px] uppercase text-muted">Your stamps</span>
+      {/* Neutral stamp placeholders */}
+      <div className="mt-4 flex flex-wrap items-center justify-between gap-2" aria-hidden="true">
+        <span className="h-2.5 w-20 rounded-full bg-warmBorder" />
         <div className="flex items-center gap-2">
-          {LANDING_SHOPS.map((s) => (
+          {PINS.map((pin) => (
             <span
-              key={s.id}
-              className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-chip text-xs font-bold border-2 ${
-                s.visited ? 'bg-card text-ink border-warmBorder' : 'bg-paper text-muted border-dashed border-dashedPin'
+              key={pin.id}
+              className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-chip border-2 ${
+                pin.visited ? 'bg-card border-warmBorder' : 'bg-paper border-dashed border-dashedPin'
               }`}
             >
-              <span className={`w-1.5 h-1.5 rounded-full ${s.visited ? 'bg-amber' : 'bg-dashedPin'}`} />
-              {s.label}
+              <span className={`w-2 h-2 rounded-full ${pin.visited ? 'bg-amber' : 'bg-dashedPin'}`} />
+              <span className="h-2 w-10 rounded-full bg-warmBorder" />
             </span>
           ))}
         </div>
