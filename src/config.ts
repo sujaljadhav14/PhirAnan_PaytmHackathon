@@ -38,6 +38,17 @@ export const config = {
     messageMaxChars: 220,
     candidateLimit: 15,
     poorFitCategories: ['kirana'], // show onboarding hint: daily-need shops benefit less
+    minVisitsForSlowWindow: 20, // below this many visits in 28 days, do not call a window "slow"
+    openHoursTrim: 0.05, // share of earliest and latest stamps ignored when finding opening hours
+    historyDays: 28, // visits-by-hour window for get_slow_hours
+    recentNudgeDays: 14, // recent_nudges() look-back
+    llmTemperature: 0.2,
+    llmMaxOutputTokens: 4000, // reasoning models spend part of this on thinking before the answer
+    llmMaxRetryWaitS: 20, // on HTTP 429, wait this long at most (once) before giving up
+    llmReasoningEffort: 'low' as const,
+    // Languages in which the LLM's own wording is used. Others always get the template:
+    // tested 29 Nov, gpt-oss-120b wrote Hindi for Marathi customers.
+    llmLanguages: ['en', 'hi'] as readonly string[], // sent to reasoning models that accept it (e.g. gpt-oss on Groq)
   },
 
   scoreboard: {
@@ -48,6 +59,9 @@ export const config = {
   weather: {
     provider: 'open-meteo' as const,
     cacheMinutes: 30,
+    forecastHours: 12, // look this far ahead for a rain window
+    url: 'https://api.open-meteo.com/v1/forecast',
+    timeoutMs: 5000,
   },
 
   categories: [

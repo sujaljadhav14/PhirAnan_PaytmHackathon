@@ -1,55 +1,77 @@
 'use client'
-import React, { useState, useEffect } from 'react'
+import React, { useCallback, useEffect, useState } from 'react'
 import { Search, Gift } from 'lucide-react'
-import { Ribbon } from '@/src/components/Ribbon'
+import { DataRibbon } from '@/src/components/Ribbon'
 import { MerchantTabBar, MerchantSideRail } from '@/src/components/MerchantNav'
+import { MerchantStart } from '@/src/components/MerchantStart'
 import { EmptyState, ErrorState, LoadingSkeleton } from '@/src/components/States'
 import { Toast } from '@/src/components/Toast'
-import { getCustomers, getDashboardData } from '@/src/lib/data'
+import { api, ApiClientError, tokens, type DataMode } from '@/src/lib/api'
 import type { CustomerRow } from '@/src/lib/types'
+import { useOnline } from '@/src/lib/useOnline'
 
+type Status = 'loading' | 'no_token' | 'invalid_token' | 'error' | 'ready'
+
+// M6 Customers: masked labels only; customer_ref is opaque and per shop.
 export default function MerchantCustomersPage() {
-  const { shop } = getDashboardData()
-  const [loading, setLoading] = useState(true)
+  const online = useOnline()
+  const [status, setStatus] = useState<Status>('loading')
+  const [shopName, setShopName] = useState('')
+  const [dataMode, setDataMode] = useState<DataMode | null>(null)
   const [customers, setCustomers] = useState<CustomerRow[]>([])
   const [query, setQuery] = useState('')
-  const [toast, setToast] = useState<string | null>(null)
-  const [offline, setOffline] = useState(false)
+  const [toast, setToast] = useState<{ msg: string; variant: 'success' | 'error' } | null>(null)
+  const loading = status === 'loading'
 
-  useEffect(() => {
-    const t = setTimeout(() => {
-      setCustomers(getCustomers())
-      setLoading(false)
-    }, 250)
-    const onOff = () => setOffline(true)
-    const onOn = () => setOffline(false)
-    window.addEventListener('offline', onOff)
-    window.addEventListener('online', onOn)
-    return () => {
-      clearTimeout(t)
-      window.removeEventListener('offline', onOff)
-      window.removeEventListener('online', onOn)
+  const load = useCallback(async () => {
+    if (!tokens.merchant()) return setStatus('no_token')
+    setStatus('loading')
+    try {
+      const [list, dash] = await Promise.all([api.customers(), api.dashboard()])
+      setCustomers(
+        list.map((c) => ({
+          customerRef: c.customer_ref,
+          customerLabel: c.customer_label,
+          visits: c.visits,
+          lastVisitDays: c.last_visit_days,
+          consentActive: c.consent_active,
+          rewardDue: c.reward_due,
+        }))
+      )
+      setShopName(dash.shop.name)
+      setDataMode(dash.data_mode)
+      setStatus('ready')
+    } catch (e) {
+      if (e instanceof ApiClientError && e.status === 401) setStatus(e.code === 'merchant_token_invalid' ? 'invalid_token' : 'no_token')
+      else setStatus('error')
     }
   }, [])
 
-  const filtered = customers.filter((c) =>
-    c.customerLabel.toLowerCase().includes(query.toLowerCase())
-  )
+  useEffect(() => {
+    load()
+  }, [load])
 
-  const handleMarkGiven = (ref: string) => {
-    setCustomers((prev) =>
-      prev.map((c) => (c.customerRef === ref ? { ...c, rewardDue: false } : c))
-    )
-    setToast('Reward marked as given')
+  const filtered = customers.filter((c) => c.customerLabel.toLowerCase().includes(query.toLowerCase()))
+
+  const handleMarkGiven = async (ref: string) => {
+    try {
+      await api.rewardGiven(ref)
+      setCustomers((prev) => prev.map((c) => (c.customerRef === ref ? { ...c, rewardDue: false } : c)))
+      setToast({ msg: 'Reward marked as given', variant: 'success' })
+    } catch (e) {
+      setToast({ msg: e instanceof Error ? e.message : 'Could not save. Try again.', variant: 'error' })
+    }
   }
 
-  if (offline) {
+  if (status === 'no_token') return <MerchantStart />
+  if (status === 'invalid_token') return <MerchantStart invalid />
+  if (!online || status === 'error') {
     return (
       <div className="min-h-screen bg-paper flex items-center justify-center">
         <ErrorState
-          title="You are offline"
-          description="Check your connection and try again."
-          onRetry={() => window.location.reload()}
+          title={online ? 'Could not load customers' : 'You are offline'}
+          description={online ? 'Please try again in a moment.' : 'Check your connection and try again.'}
+          onRetry={load}
         />
       </div>
     )
@@ -57,26 +79,19 @@ export default function MerchantCustomersPage() {
 
   return (
     <div className="flex min-h-screen bg-paper">
-      <MerchantSideRail>
-        <div />
-      </MerchantSideRail>
+      <MerchantSideRail shopName={shopName || undefined} />
 
       <main className="flex-1 flex flex-col max-w-[480px] mx-auto lg:max-w-3xl pb-24 lg:pb-10">
-        <Ribbon />
+        <DataRibbon mode={dataMode} />
 
         <div className="flex flex-col px-4 pt-4 lg:px-8">
           <div className="flex items-center justify-between mb-4">
             <div>
-              <span className="text-teal text-xs font-bold tracking-[2px] uppercase">
-                {shop.name}
-              </span>
-              <h1 className="text-[28px] leading-[36px] font-bold text-ink tracking-tight">
-                Customers
-              </h1>
+              <span className="text-teal text-xs font-bold tracking-[2px] uppercase">{shopName}</span>
+              <h1 className="text-[28px] leading-[36px] font-bold text-ink tracking-tight">Customers</h1>
             </div>
             <span className="text-sm font-bold text-muted">{customers.length} total</span>
           </div>
-
           {/* Search box */}
           <div className="relative mb-4">
             <Search className="w-4 h-4 text-muted absolute left-4 top-1/2 -translate-y-1/2" />
@@ -146,9 +161,6 @@ export default function MerchantCustomersPage() {
             </div>
           )}
 
-          <p className="text-center text-xs text-muted mt-6">
-            Concept screen with sample data
-          </p>
         </div>
       </main>
 
@@ -156,7 +168,7 @@ export default function MerchantCustomersPage() {
         <MerchantTabBar />
       </div>
 
-      {toast && <Toast message={toast} variant="success" onClose={() => setToast(null)} />}
+      {toast && <Toast message={toast.msg} variant={toast.variant} onClose={() => setToast(null)} />}
     </div>
   )
 }

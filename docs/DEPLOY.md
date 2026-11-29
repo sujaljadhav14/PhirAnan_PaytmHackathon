@@ -32,7 +32,7 @@ Create a **private** repo (for example `phiraana`). Claude Code runs `git init` 
 ## 4. Tables and sample data (Claude Code runs these on your laptop)
 
 ```powershell
-npm run db:push     # uses DATABASE_URL_SESSION
+npm run db:migrate  # uses DATABASE_URL_SESSION; applies drizzle/*.sql (db:push also works but asks questions)
 npm run db:seed     # sample lane, flagged is_sample (or use the /dev page with DEV_TOKEN)
 ```
 

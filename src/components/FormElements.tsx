@@ -26,7 +26,7 @@ export function PhoneInput({ value, onChange, error }: PhoneInputProps) {
             maxLength={10}
             value={value}
             onChange={e => onChange(e.target.value.replace(/\D/g, '').slice(0, 10))}
-            placeholder="98765 43210"
+            placeholder="98XXX XXX10"
             className="w-full bg-transparent p-0 border-0 text-ink font-medium text-base leading-none focus:ring-0 placeholder:text-muted/50 focus:outline-none"
             aria-describedby={error ? 'phone-error' : undefined}
           />
@@ -52,6 +52,7 @@ export function ConsentCheckbox({ shopName, checked, onChange }: ConsentCheckbox
       onClick={() => onChange(!checked)}
       role="checkbox"
       aria-checked={checked}
+      aria-label={`Send me offers and updates on WhatsApp from ${shopName} only. I can stop any time.`}
       tabIndex={0}
       onKeyDown={e => { if (e.key === ' ' || e.key === 'Enter') onChange(!checked) }}
     >

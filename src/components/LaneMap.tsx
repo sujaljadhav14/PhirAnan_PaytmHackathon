@@ -35,7 +35,8 @@ function IllustratedFallback({ pins, onPinClick }: { pins: LanePin[]; onPinClick
           <div className="absolute top-[312px] left-[376px] w-32 h-48 rounded-2xl bg-mapBlock" style={{ boxShadow: '6px 8px 0px #D2C7AE' }} />
 
           {/* Pins */}
-          {pins.slice(0, 3).map((pin, i) => {
+          {/* The drawing has room for 3 named pins: show the customer's collected shops */}
+          {pins.filter((p) => p.collected).slice(0, 3).map((pin, i) => {
             const positions = [
               { top: '144px', left: '104px' },
               { top: '120px', left: '248px' },

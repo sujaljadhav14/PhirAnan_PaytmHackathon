@@ -1,8 +1,9 @@
 'use client'
-import React from 'react'
+import React, { useEffect, useState } from 'react'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { PhirAanaLogo } from './PhirAanaLogo'
+import { api, tokens } from '@/src/lib/api'
 
 const TABS = [
   {
@@ -80,18 +81,38 @@ export function MerchantTabBar() {
 }
 
 interface MerchantRailProps {
-  children: React.ReactNode
+  children?: React.ReactNode
+  shopName?: string | null
 }
 
-export function MerchantSideRail({ children }: MerchantRailProps) {
+// The rail shows the merchant's own shop name, read once per page load from /api/merchant/me.
+let cachedShopName: string | null = null
+
+export function MerchantSideRail({ shopName }: MerchantRailProps) {
   const pathname = usePathname()
+  const [name, setName] = useState<string | null>(shopName ?? cachedShopName)
+  useEffect(() => {
+    if (shopName) {
+      cachedShopName = shopName
+      setName(shopName)
+      return
+    }
+    if (cachedShopName || !tokens.merchant()) return
+    api
+      .me()
+      .then((s) => {
+        cachedShopName = s.name
+        setName(s.name)
+      })
+      .catch(() => {})
+  }, [shopName])
 
   return (
     <aside className="hidden lg:flex flex-col w-56 shrink-0 bg-card border-r-2 border-warmBorder min-h-screen pt-8 px-4">
       {/* Brand */}
       <div className="mb-8">
         <PhirAanaLogo size="sm" />
-        <h2 className="text-ink font-bold text-lg mt-2">Sharma Tea Stall</h2>
+        {name && <h2 className="text-ink font-bold text-lg mt-2">{name}</h2>}
       </div>
 
       <nav className="flex flex-col gap-1">
@@ -115,6 +136,12 @@ export function MerchantSideRail({ children }: MerchantRailProps) {
       </nav>
 
       <div className="mt-auto pb-6">
+        <Link href="/merchant/settings" className="flex items-center gap-2 text-sm font-medium text-muted hover:text-ink transition-colors py-2">
+          <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M4 7h16M4 12h16M4 17h10" strokeWidth="2" strokeLinecap="round" />
+          </svg>
+          My shop
+        </Link>
         <Link
           href="/merchant/qr"
           className="flex items-center gap-2 text-sm font-medium text-muted hover:text-ink transition-colors py-2"

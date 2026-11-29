@@ -1,48 +1,126 @@
 'use client'
-import React from 'react'
+import React, { useCallback, useEffect, useState } from 'react'
 import Link from 'next/link'
-import { useParams, useRouter } from 'next/navigation'
-import { Ribbon } from '@/src/components/Ribbon'
+import { useParams } from 'next/navigation'
+import { DataRibbon } from '@/src/components/Ribbon'
 import { ShopAvatar } from '@/src/components/ShopAvatar'
 import { Pill } from '@/src/components/Chip'
-import { EmptyState } from '@/src/components/States'
-import { getShopCard } from '@/src/lib/data'
-import { buildWaUrl } from '@/src/lib/wa'
+import { EmptyState, ErrorState, LoadingSkeleton } from '@/src/components/States'
+import { Toast } from '@/src/components/Toast'
+import { api, ApiClientError, isAuthError, type ShopCardResponse } from '@/src/lib/api'
+import { useOnline } from '@/src/lib/useOnline'
+
+type State = { kind: 'loading' } | { kind: 'not_found' } | { kind: 'no_passport' } | { kind: 'error' } | { kind: 'ready'; card: ShopCardResponse }
+
+/** Metres between two points (for "120 m away"); only used if location permission was already given. */
+function metres(a: { lat: number; lon: number }, b: { lat: number; lon: number }): number {
+  const r = (d: number) => (d * Math.PI) / 180
+  const h =
+    Math.sin(r(b.lat - a.lat) / 2) ** 2 + Math.cos(r(a.lat)) * Math.cos(r(b.lat)) * Math.sin(r(b.lon - a.lon) / 2) ** 2
+  return Math.round(2 * 6_371_000 * Math.asin(Math.sqrt(h)))
+}
 
 export default function ShopCardPage() {
   const params = useParams()
-  const router = useRouter()
   const code = params.code as string
+  const online = useOnline()
+  const [state, setState] = useState<State>({ kind: 'loading' })
+  const [distance, setDistance] = useState<number | null>(null)
+  const [toast, setToast] = useState<string | null>(null)
+  const [stopping, setStopping] = useState(false)
 
-  // Phase 1: mock data via data.ts
-  const card = getShopCard(code)
+  const load = useCallback(async () => {
+    setState({ kind: 'loading' })
+    try {
+      setState({ kind: 'ready', card: await api.shopCard(code) })
+    } catch (e) {
+      if (isAuthError(e)) setState({ kind: 'no_passport' })
+      else if (e instanceof ApiClientError && e.code === 'shop_not_found') setState({ kind: 'not_found' })
+      else setState({ kind: 'error' })
+    }
+  }, [code])
 
-  if (!card) {
+  useEffect(() => {
+    load()
+  }, [load])
+
+  // Distance only if the browser already has location permission: never prompt here, never block.
+  const card = state.kind === 'ready' ? state.card : null
+  useEffect(() => {
+    if (!card || !navigator.permissions || !navigator.geolocation) return
+    navigator.permissions
+      .query({ name: 'geolocation' as PermissionName })
+      .then((p) => {
+        if (p.state !== 'granted') return
+        navigator.geolocation.getCurrentPosition(
+          (pos) => setDistance(metres({ lat: pos.coords.latitude, lon: pos.coords.longitude }, card.shop)),
+          () => {},
+          { maximumAge: 300_000, timeout: 5_000 }
+        )
+      })
+      .catch(() => {})
+  }, [card])
+
+  const stopMessages = async () => {
+    if (!card) return
+    setStopping(true)
+    try {
+      await api.revokeConsent(card.shop.code)
+      setState({ kind: 'ready', card: { ...card, can_stop_messages: false } })
+      setToast(`You will not get WhatsApp offers from ${card.shop.name} any more.`)
+    } catch (e) {
+      setToast(e instanceof Error ? e.message : 'Could not stop messages. Try again.')
+    } finally {
+      setStopping(false)
+    }
+  }
+
+  if (!online) {
     return (
-      <main className="min-h-screen bg-paper flex flex-col max-w-[480px] mx-auto">
-        <Ribbon />
-        <div className="flex-1 flex items-center justify-center px-6">
-          <EmptyState
-            title="Shop not found"
-            description="This shop is not on your lane. Open your lane map to see the shops you have collected."
-            action={
-              <Link href="/lane" className="text-teal font-bold underline">
-                Open my lane
-              </Link>
-            }
-          />
+      <Shell>
+        <ErrorState title="You are offline" description="Reconnect and try again." onRetry={load} />
+      </Shell>
+    )
+  }
+  if (state.kind === 'loading') {
+    return (
+      <Shell>
+        <div className="w-full pt-6">
+          <LoadingSkeleton lines={5} />
         </div>
-      </main>
+      </Shell>
+    )
+  }
+  if (state.kind === 'not_found' || state.kind === 'no_passport') {
+    return (
+      <Shell>
+        <EmptyState
+          title={state.kind === 'not_found' ? 'Shop not found' : 'Collect a stamp first'}
+          description={
+            state.kind === 'not_found'
+              ? 'This shop is not on your lane. Open your lane map to see the shops you have collected.'
+              : 'Scan a shop’s Phir Aana QR after you pay. Your shops appear on your lane map.'
+          }
+          action={
+            <Link href="/lane" className="text-teal font-bold underline min-h-[48px] inline-flex items-center">
+              Open my lane
+            </Link>
+          }
+        />
+      </Shell>
+    )
+  }
+  if (state.kind === 'error' || !card) {
+    return (
+      <Shell>
+        <ErrorState title="Could not load this shop" description="Please try again in a moment." onRetry={load} />
+      </Shell>
     )
   }
 
-  // Mock mode: no phone number in the link, so a tap never opens a stranger's chat.
-  // Phase 3: the API returns whatsapp_url built from the shop's own number.
-  const waUrl = buildWaUrl(null, `Hi ${card.shop.name}! I found you on Phir Aana.`)
-
   return (
     <main className="min-h-screen bg-paper flex flex-col max-w-[480px] mx-auto">
-      <Ribbon />
+      <DataRibbon mode={card.data_mode} />
 
       {/* Mini map header — illustrated block */}
       <div className="relative w-full h-32 bg-paper overflow-hidden" aria-hidden="true">
@@ -70,33 +148,37 @@ export default function ShopCardPage() {
           <div>
             <h1 className="text-ink font-bold text-[22px] leading-tight tracking-tight">{card.shop.name}</h1>
             <p className="text-muted text-sm">
-              {card.shop.lane.name} · {card.distanceM} m away
+              {card.shop.lane.name}
+              {distance !== null ? ` · ${distance} m away` : ''}
             </p>
           </div>
         </div>
 
         <div className="flex items-center gap-2 flex-wrap">
           <Pill label={`${card.visits} visit${card.visits !== 1 ? 's' : ''}`} variant="amber" />
-          <Pill
-            label={`Last visit ${card.lastVisitDays} day${card.lastVisitDays !== 1 ? 's' : ''} ago`}
-            variant="muted"
-          />
+          {card.last_visit_days !== null && (
+            <Pill
+              label={
+                card.last_visit_days === 0
+                  ? 'Last visit today'
+                  : `Last visit ${card.last_visit_days} day${card.last_visit_days !== 1 ? 's' : ''} ago`
+              }
+              variant="muted"
+            />
+          )}
         </div>
 
-        {card.latestMessage && (
-          <div
-            className="bg-card border-2 border-warmBorder rounded-card p-4"
-            style={{ boxShadow: '4px 4px 0px rgba(16, 26, 43, 0.06)' }}
-          >
+        {card.latest_message && (
+          <div className="bg-card border-2 border-warmBorder rounded-card p-4" style={{ boxShadow: '4px 4px 0px rgba(16, 26, 43, 0.06)' }}>
             <span className="text-teal text-xs font-bold uppercase tracking-[2px] block mb-2">LATEST FROM THE SHOP</span>
-            <p className="text-ink text-sm font-medium leading-snug mb-1">{card.latestMessage.text}</p>
-            <p className="text-muted text-xs">In English: {card.latestMessage.englishGloss}</p>
+            <p className="text-ink text-sm font-medium leading-snug mb-1">{card.latest_message.text}</p>
+            <p className="text-muted text-xs">In English: {card.latest_message.english_gloss}</p>
           </div>
         )}
 
         <div className="flex flex-col gap-3 mt-2">
           <a
-            href={waUrl}
+            href={card.whatsapp_url}
             target="_blank"
             rel="noopener noreferrer"
             className="w-full h-14 bg-ink text-card font-bold text-base rounded-btn flex items-center justify-center gap-2"
@@ -105,25 +187,32 @@ export default function ShopCardPage() {
             Message the shop on WhatsApp
           </a>
           <a
-            href={card.directionsUrl}
+            href={card.directions_url}
             target="_blank"
             rel="noopener noreferrer"
             className="w-full h-14 bg-card text-ink font-bold text-base rounded-btn border-2 border-ink flex items-center justify-center gap-2"
           >
             Get directions
           </a>
-          {card.canStopMessages && (
-            <button
-              onClick={() => router.push('/x/mock-token')}
-              className="text-muted text-sm underline text-center py-3 min-h-[48px]"
-            >
-              Stop messages from this shop
+          {card.can_stop_messages && (
+            <button onClick={stopMessages} disabled={stopping} className="text-muted text-sm underline text-center py-3 min-h-[48px]">
+              {stopping ? 'Stopping…' : 'Stop messages from this shop'}
             </button>
           )}
+          <Link href="/lane" className="text-teal text-sm font-bold underline text-center min-h-[48px] flex items-center justify-center">
+            Back to my lane
+          </Link>
         </div>
-
-        <p className="text-muted text-[11px] text-center">Concept screen with sample data</p>
       </div>
+      {toast && <Toast message={toast} onClose={() => setToast(null)} />}
+    </main>
+  )
+}
+
+function Shell({ children }: { children: React.ReactNode }) {
+  return (
+    <main className="min-h-screen bg-paper max-w-[480px] mx-auto flex flex-col">
+      <div className="flex-1 flex items-center justify-center">{children}</div>
     </main>
   )
 }
