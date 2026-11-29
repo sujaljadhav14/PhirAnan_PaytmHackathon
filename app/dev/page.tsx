@@ -110,6 +110,9 @@ export default function DevPage() {
         <button className={`${btn} bg-card text-ink`} disabled={busy || !token} onClick={() => call('POST', '/api/dev/reset', { scope: 'sample' })}>
           Remove sample data
         </button>
+        <button className={`${btn} bg-card text-ink`} disabled={busy || !token} onClick={() => call('GET', '/api/dev/llm-check')}>
+          Test AI
+        </button>
       </section>
 
       {shops.length > 0 && (
