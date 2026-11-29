@@ -16,7 +16,9 @@ Concept prototype, not affiliated with Paytm. Sample data is always labelled.
 
 One Next.js (TypeScript) app on Vercel, Supabase Postgres as the database, Drizzle ORM. Details: `docs/ARCHITECTURE.md`.
 
-## Run on your laptop (PowerShell, after Phase 0 exists)
+## Run on your laptop (PowerShell)
+
+Step-by-step guide with troubleshooting: **`RUN.md`**. If `npm` prints nothing on Windows, use `npm.cmd` (see `RUN.md` step 0).
 
 ```powershell
 npm install
