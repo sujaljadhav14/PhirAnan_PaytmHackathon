@@ -178,7 +178,7 @@ export async function runAgent(db: Db, shop: ShopRow, opts: RunOptions) {
     .where(and(eq(nudges.shopId, shop.id), eq(nudges.status, 'proposed'), gte(nudges.createdAt, todayStart)))
 
   const ctx = await gatherContext(db, shop, now, opts.baseUrl)
-  trace.add('tool', 'get_slow_hours', ctx.slow.slowest_window ? `Quietest window: ${ctx.slow.slowest_window} (${ctx.slow.days} days, ${ctx.slow.n_visits} visits)` : `No slow window: ${ctx.slow.note} (${ctx.slow.n_visits} visits in ${ctx.slow.days} days)`)
+  trace.add('tool', 'get_slow_hours', ctx.slow.slowest_window ? `Quietest window: ${ctx.slow.slowest_window} (${ctx.slow.days} days, ${ctx.slow.n_visits} visits)` : `No slow window: ${ctx.slow.note} (${ctx.slow.n_visits} visit${ctx.slow.n_visits === 1 ? '' : 's'} in ${ctx.slow.days} days)`)
   trace.add('tool', 'list_candidates', `${ctx.consenting} customer${ctx.consenting === 1 ? '' : 's'} with consent; ${ctx.candidates.length} not messaged in the last ${config.agent.customerCooldownDays} days`)
   trace.add('tool', 'get_weather', !ctx.weather.available ? 'No weather data: messages will not mention rain' : ctx.weather.rain_window ? `Rain likely ${ctx.weather.rain_window} (${ctx.weather.max_precip_probability}%)${ctx.weather.rain_mention_allowed ? '' : `, not used for ${shop.category}`}` : `No rain expected (max ${ctx.weather.max_precip_probability}%)`)
   const comp = ctx.neighbours.filter((x) => x.complementary)
@@ -219,7 +219,7 @@ export async function runAgent(db: Db, shop: ShopRow, opts: RunOptions) {
         else if (m === 'single') drafts = await singleMode(llm!, ctx, n, trace)
         else {
           drafts = rulesPlan(ctx)
-          trace.add('llm', 'rules', `Rules ranked ${ctx.candidates.length} customers and filled ${drafts.length} template${drafts.length === 1 ? '' : 's'} (no AI)`)
+          trace.add('llm', 'rules', `Rules ranked ${ctx.candidates.length} customer${ctx.candidates.length === 1 ? '' : 's'} and filled ${drafts.length} template${drafts.length === 1 ? '' : 's'} (no AI)`)
         }
         usedMode = m
         break
