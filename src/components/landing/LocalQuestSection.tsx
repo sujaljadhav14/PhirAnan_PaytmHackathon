@@ -1,18 +1,18 @@
 'use client'
 import React, { useState } from 'react'
 import { Check } from 'lucide-react'
-import { LANDING_LANE_NAME, LANDING_QUEST, LANDING_SHOPS } from '@/src/lib/mock/landing'
+import { LANDING_LANE_NAME, LANDING_SHOPS } from '@/src/lib/mock/landing'
 import { IllustrationTag } from './IllustrationTag'
 
 // Marker positions on the drawn lane (percent of the canvas)
 const SPOTS: Record<string, string> = {
-  sharma: 'top-[12%] left-[6%]',
-  meena: 'top-[42%] right-[6%]',
-  ravi: 'bottom-[30%] left-[10%]',
+  tea: 'top-[12%] left-[6%]',
+  bakery: 'top-[42%] right-[6%]',
+  juice: 'bottom-[30%] left-[10%]',
 }
 
 export function LocalQuestSection() {
-  const [selected, setSelected] = useState<string>('ravi')
+  const [selected, setSelected] = useState<string>('juice')
   const active = LANDING_SHOPS.find((s) => s.id === selected) ?? LANDING_SHOPS[2]
 
   return (
@@ -67,12 +67,12 @@ export function LocalQuestSection() {
                   >
                     <span
                       className={`w-8 h-8 rounded-full flex items-center justify-center text-sm font-bold ${
-                        shop.collected ? 'bg-amber text-ink' : 'bg-paper text-dashedPin border-2 border-dashed border-dashedPin'
+                        shop.visited ? 'bg-amber text-ink' : 'bg-paper text-dashedPin border-2 border-dashed border-dashedPin'
                       }`}
                     >
-                      {shop.collected ? <Check className="w-4 h-4" /> : '?'}
+                      {shop.visited ? <Check className="w-4 h-4" /> : '?'}
                     </span>
-                    <span className="text-sm font-bold whitespace-nowrap">{shop.collected ? shop.name : 'Not yet visited'}</span>
+                    <span className="text-sm font-bold whitespace-nowrap">{shop.visited ? shop.label : 'Not yet visited'}</span>
                   </button>
                 )
               })}
@@ -86,18 +86,18 @@ export function LocalQuestSection() {
                 <div className="flex items-center justify-between gap-3 mb-2">
                   <div className="min-w-0">
                     <span className="text-[10px] font-bold tracking-[2px] uppercase text-teal">
-                      {active.collected ? `Stamped · ${active.name}` : 'Not yet visited · ' + active.category}
+                      {active.visited ? `Stamped · ${active.label}` : `Not yet visited · ${active.category}`}
                     </span>
                     <p className="text-sm font-bold text-ink truncate">
-                      {active.collected ? 'You have a stamp here.' : 'Visit this shop to finish the quest.'}
+                      {active.visited ? 'Your stamp appears here after a visit.' : 'Visit nearby shops to unlock them on your map.'}
                     </p>
                   </div>
                   <span className="text-xs font-bold text-ink shrink-0">
-                    {LANDING_QUEST.done} of {LANDING_QUEST.target} shops
+                    Weekly quest
                   </span>
                 </div>
-                <div className="w-full h-2 rounded-full bg-mapBlock overflow-hidden">
-                  <div className="h-full rounded-full bg-amber" style={{ width: `${(LANDING_QUEST.done / LANDING_QUEST.target) * 100}%` }} />
+                <div className="w-full h-2 rounded-full bg-mapBlock overflow-hidden" aria-hidden="true">
+                  <div className="h-full w-2/3 rounded-full bg-amber" />
                 </div>
               </div>
             </div>

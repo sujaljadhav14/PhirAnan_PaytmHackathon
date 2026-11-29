@@ -3,6 +3,7 @@ import React, { useState } from 'react'
 import { useRouter } from 'next/navigation'
 import dynamic from 'next/dynamic'
 import Link from 'next/link'
+import jsQR from 'jsqr'
 import { CameraScanner } from '@/src/components/CameraScanner'
 import { PhirAanaLogo } from '@/src/components/PhirAanaLogo'
 import { PrimaryButton } from '@/src/components/Button'
@@ -41,7 +42,7 @@ export default function MerchantNewPage() {
     name: '',
     category: 'tea',
     whatsappPhone: '',
-    rewardText: 'Free chai on the 5th visit',
+    rewardText: '',
     rewardAfter: 5,
     laneOptIn: true,
   })
@@ -66,25 +67,33 @@ export default function MerchantNewPage() {
       if (!file) return
       const img = new Image()
       const url = URL.createObjectURL(file)
-      img.onload = async () => {
-        const canvas = document.createElement('canvas')
-        canvas.width = img.width
-        canvas.height = img.height
-        const ctx = canvas.getContext('2d')
-        if (!ctx) return
-        ctx.drawImage(img, 0, 0)
-        const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height)
-        const jsQR = (await import('jsqr')).default
-        const code = jsQR(imageData.data, imageData.width, imageData.height)
-        URL.revokeObjectURL(url)
-        if (code) {
-          const parsed = parseUpiQr(code.data)
-          if (parsed) {
-            handleScanned(parsed)
-            return
+      img.onload = () => {
+        try {
+          const canvas = document.createElement('canvas')
+          canvas.width = img.width
+          canvas.height = img.height
+          const ctx = canvas.getContext('2d')
+          if (!ctx) return
+          ctx.drawImage(img, 0, 0)
+          const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height)
+          const code = jsQR(imageData.data, imageData.width, imageData.height)
+          if (code) {
+            const parsed = parseUpiQr(code.data)
+            if (parsed) {
+              handleScanned(parsed)
+              return
+            }
           }
+          // If QR not found, go to manual
+          setUseManual(true)
+        } catch {
+          setUseManual(true)
+        } finally {
+          URL.revokeObjectURL(url)
         }
-        // If QR not found, go to manual
+      }
+      img.onerror = () => {
+        URL.revokeObjectURL(url)
         setUseManual(true)
       }
       img.src = url
@@ -93,6 +102,10 @@ export default function MerchantNewPage() {
   }
 
   const handleCreate = async () => {
+    if (!form.rewardText.trim()) {
+      setCreateError('Enter your reward for regulars.')
+      return
+    }
     if (!location) {
       setCreateError('Set your shop location first.')
       return
