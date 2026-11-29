@@ -5,6 +5,7 @@ import { useParams } from 'next/navigation'
 import { DataRibbon } from '@/src/components/Ribbon'
 import { ShopAvatar } from '@/src/components/ShopAvatar'
 import { Pill } from '@/src/components/Chip'
+import { StampCard } from '@/src/components/StampCard'
 import { EmptyState, ErrorState, LoadingSkeleton } from '@/src/components/States'
 import { Toast } from '@/src/components/Toast'
 import { api, ApiClientError, isAuthError, type ShopCardResponse } from '@/src/lib/api'
@@ -167,6 +168,8 @@ export default function ShopCardPage() {
             />
           )}
         </div>
+
+        <StampCard progress={card.reward.progress} target={card.reward.target} rewardText={card.reward.text} />
 
         {card.latest_message && (
           <div className="bg-card border-2 border-warmBorder rounded-card p-4" style={{ boxShadow: '4px 4px 0px rgba(16, 26, 43, 0.06)' }}>

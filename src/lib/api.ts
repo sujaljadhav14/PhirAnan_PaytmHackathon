@@ -42,6 +42,7 @@ export interface PassportResponse {
 export interface ShopCardResponse {
   shop: ApiShop & { lat: number; lon: number }
   visits: number
+  reward: { progress: number; target: number; text: string }
   last_visit_days: number | null
   latest_message: { text: string; english_gloss: string; at: string | null } | null
   whatsapp_url: string

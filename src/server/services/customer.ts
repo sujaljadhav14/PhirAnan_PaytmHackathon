@@ -219,6 +219,8 @@ export async function passportShopCard(db: Db, customerId: number, code: string,
   return {
     shop: { ...(await publicShop(db, shop)), lat: shop.lat, lon: shop.lon },
     visits: visitsN,
+    // The customer's stamp card at this shop (progress 0 when never stamped).
+    reward: { progress: rewardProgress(visitsN, shop.rewardAfter), target: shop.rewardAfter, text: shop.rewardText },
     last_visit_days: st?.last ? daysBetween(new Date(st.last), now) : null,
     latest_message: msg ? { text: msg.text, english_gloss: msg.gloss, at: msg.at?.toISOString() ?? null } : null,
     whatsapp_url: buildWaUrl(waPhone, `Hi ${shop.name}! I found you on Phir Aana.`),
