@@ -1,19 +1,16 @@
 'use client'
 import React, { useState } from 'react'
 import { Check } from 'lucide-react'
-import { LANDING_LANE_NAME, LANDING_SHOPS } from '@/src/lib/mock/landing'
-import { IllustrationTag } from './IllustrationTag'
 
-// Marker positions on the drawn lane (percent of the canvas)
-const SPOTS: Record<string, string> = {
-  tea: 'top-[12%] left-[6%]',
-  bakery: 'top-[42%] right-[6%]',
-  juice: 'bottom-[30%] left-[10%]',
-}
+const PINS = [
+  { id: 'pin-1', spot: 'top-[12%] left-[6%]', visited: true },
+  { id: 'pin-2', spot: 'top-[42%] right-[6%]', visited: true },
+  { id: 'pin-3', spot: 'bottom-[30%] left-[10%]', visited: false },
+] as const
 
 export function LocalQuestSection() {
-  const [selected, setSelected] = useState<string>('juice')
-  const active = LANDING_SHOPS.find((s) => s.id === selected) ?? LANDING_SHOPS[2]
+  const [selected, setSelected] = useState<string>('pin-3')
+  const active = PINS.find((p) => p.id === selected) ?? PINS[2]
 
   return (
     <section id="local-quest" className="bg-paper py-20 md:py-28 border-t-2 border-warmBorder scroll-mt-20">
@@ -23,19 +20,19 @@ export function LocalQuestSection() {
           <h2 className="text-3xl md:text-[40px] md:leading-[48px] font-bold text-ink tracking-tight mb-5">Your lane. Your next stop.</h2>
           <p className="text-lg text-ink mb-3">Every week, a small quest: visit a few different shops on your lane.</p>
           <p className="text-base text-muted leading-relaxed">
-            Shops you have visited show their name on your map. The others stay a “?” until you find them. Rewards are set by
+            Shops you have visited show their name on your map. The others stay a &ldquo;?&rdquo; until you find them. Rewards are set by
             each shop.
           </p>
         </div>
 
         <div className="lg:col-span-7">
-          <div className="bg-card border-2 border-warmBorder rounded-card-lg p-5 sm:p-6" style={{ boxShadow: '6px 6px 0px rgba(16, 26, 43, 0.10)' }} aria-label={`Drawing of ${LANDING_LANE_NAME} with three shops`}>
+          <div className="bg-card border-2 border-warmBorder rounded-card-lg p-5 sm:p-6" style={{ boxShadow: '6px 6px 0px rgba(16, 26, 43, 0.10)' }} aria-label="Interactive illustration of a lane map">
             <div className="flex items-start justify-between gap-3 mb-4">
               <div>
-                <span className="text-[11px] font-bold tracking-[2px] uppercase text-teal">{LANDING_LANE_NAME}</span>
-                <p className="text-sm text-muted mt-0.5">Tap a shop on the drawing</p>
+                <span className="text-[11px] font-bold tracking-[2px] uppercase text-teal">Lane map</span>
+                <p className="text-sm text-muted mt-0.5">Tap a pin on the map</p>
               </div>
-              <IllustrationTag />
+              <span className="h-2.5 w-20 rounded-full bg-warmBorder mt-1" aria-hidden="true" />
             </div>
 
             <div className="relative h-[320px] rounded-card bg-paper border-2 border-warmBorder overflow-hidden">
@@ -53,26 +50,27 @@ export function LocalQuestSection() {
                 </svg>
               </div>
 
-              {LANDING_SHOPS.map((shop) => {
-                const isSelected = shop.id === active.id
+              {PINS.map((pin) => {
+                const isSelected = pin.id === active.id
                 return (
                   <button
-                    key={shop.id}
+                    key={pin.id}
                     type="button"
-                    onClick={() => setSelected(shop.id)}
-                    className={`absolute ${SPOTS[shop.id]} flex items-center gap-2 pl-1.5 pr-3 h-11 rounded-full border-2 transition-colors ${
+                    onClick={() => setSelected(pin.id)}
+                    className={`absolute ${pin.spot} flex items-center gap-2 pl-1.5 pr-3 h-11 rounded-full border-2 transition-colors ${
                       isSelected ? 'bg-ink text-card border-ink' : 'bg-card text-ink border-warmBorder'
                     }`}
                     aria-pressed={isSelected}
+                    aria-label={pin.visited ? 'Visited shop pin' : 'Unvisited shop pin'}
                   >
                     <span
                       className={`w-8 h-8 rounded-full flex items-center justify-center text-sm font-bold ${
-                        shop.visited ? 'bg-amber text-ink' : 'bg-paper text-dashedPin border-2 border-dashed border-dashedPin'
+                        pin.visited ? 'bg-amber text-ink' : 'bg-paper text-dashedPin border-2 border-dashed border-dashedPin'
                       }`}
                     >
-                      {shop.visited ? <Check className="w-4 h-4" /> : '?'}
+                      {pin.visited ? <Check className="w-4 h-4" /> : '?'}
                     </span>
-                    <span className="text-sm font-bold whitespace-nowrap">{shop.visited ? shop.label : 'Not yet visited'}</span>
+                    <span className="text-sm font-bold whitespace-nowrap">{pin.visited ? 'Visited' : 'Not yet visited'}</span>
                   </button>
                 )
               })}
@@ -86,19 +84,15 @@ export function LocalQuestSection() {
                 <div className="flex items-center justify-between gap-3 mb-2">
                   <div className="min-w-0">
                     <span className="text-[10px] font-bold tracking-[2px] uppercase text-teal">
-                      {active.visited ? `Stamped · ${active.label}` : `Not yet visited · ${active.category}`}
+                      {active.visited ? 'Visited shop' : 'Not yet visited'}
                     </span>
                     <p className="text-sm font-bold text-ink truncate">
-                      {active.visited ? 'Your stamp appears here after a visit.' : 'Visit nearby shops to unlock them on your map.'}
+                      {active.visited ? 'Visited shops show their details on your map.' : 'Visit nearby shops to unlock them on your map.'}
                     </p>
                   </div>
-                  <span className="text-xs font-bold text-ink shrink-0">
-                    Weekly quest
-                  </span>
+                  <span className="h-2.5 w-16 rounded-full bg-warmBorder shrink-0" aria-hidden="true" />
                 </div>
-                <div className="w-full h-2 rounded-full bg-mapBlock overflow-hidden" aria-hidden="true">
-                  <div className="h-full w-2/3 rounded-full bg-amber" />
-                </div>
+                <div className="w-full h-2 rounded-full bg-mapBlock overflow-hidden" aria-hidden="true" />
               </div>
             </div>
           </div>
