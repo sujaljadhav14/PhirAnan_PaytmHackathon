@@ -13,3 +13,17 @@ coverage/
 # local-only notes (sample dashboard links with tokens)
 *.local.txt
 .next-prod/
+
+# Not published on GitHub (kept locally): pitch material, design exports, AI prompts,
+# internal planning notes, and the demo-video tool with its outputs.
+presentation/
+design/
+prompts/
+tools/
+CLAUDE.md
+docs/PLAN.md
+docs/CONTEXT.md
+docs/DEMO_SCRIPT.md
+docs/STITCH_PROMPT.md
+docs/UI_HANDOFF.md
+docs/UI_SPEC.md
